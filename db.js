@@ -10,18 +10,21 @@
   function setGuest(){
     B.classList.add("locked");B.classList.remove("vb");
     $("login").hidden=true;$("logoutBtn").hidden=true;
-    $("bLogin").hidden=false;$("bApp").hidden=true;$("bForm").hidden=true;renderPosts();
+    $("bLogin").hidden=false;$("bApp").hidden=true;$("bNew").hidden=true;$("bForm").hidden=true;renderPosts();
   }
   function setTeam(view){
     B.classList.remove("locked");B.classList.toggle("vb",view==="bulletin");
     $("login").hidden=true;$("logoutBtn").hidden=false;
-    $("bLogin").hidden=true;$("bApp").hidden=false;$("bForm").hidden=false;renderPosts();
+    $("bLogin").hidden=true;$("bApp").hidden=false;$("bNew").hidden=false;$("bForm").hidden=true;renderPosts();
   }
 
   // Bulletin posts (public to read, team only to write)
   function fmt(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
   function renderPosts(){
     var team=!B.classList.contains("locked");
+    var tk=posts.map(function(p){return'<span class="tk"><b>'+esc(p.category||"News")+'</b> '+esc(p.title)+'</span>'}).join("");
+    $("ticker").hidden=!posts.length;
+    $("ticker").innerHTML=posts.length?'<span class="tklabel">Latest</span><div class="tkwin"><div class="tkin" style="animation-duration:'+Math.max(20,posts.length*9)+'s">'+tk+tk+'</div></div>':'';
     $("bGrid").innerHTML=posts.length?posts.map(function(p){
       return'<article class="bpost">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':'')+'<div class="bbody"><span class="btag">'+esc(p.category||"News")+'</span><h3>'+esc(p.title)+'</h3><small>'+fmt(p.created_at)+'</small>'+(p.body?'<p>'+esc(p.body)+'</p>':'')+(team?'<div><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
     }).join(""):'<p class="empty">No posts yet.</p>';
@@ -46,7 +49,7 @@
     var photo=await new Promise(function(res){f?readPhoto(f,res,800):res("")});
     var r=await sb.from("bulletins").insert({title:t,category:$("bCat").value,body:$("bText").value.trim(),photo:photo||null});
     if(r.error){$("bErr").textContent="Could not post: "+r.error.message;return}
-    $("bForm").reset();$("bErr").textContent="";loadPosts();
+    $("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true;loadPosts();
   });
 
   // Athletes data (team only)
@@ -74,6 +77,11 @@
   $("lCancel").addEventListener("click",function(){$("login").hidden=true;$("lErr").textContent=""});
   $("toBulletin").addEventListener("click",function(){closeModal();setTeam("bulletin")});
   $("bApp").addEventListener("click",function(){setTeam("app")});
+  $("bNew").addEventListener("click",function(){
+    $("bForm").hidden=false;$("bTitle").focus();
+    $("bForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("bCancel").addEventListener("click",function(){$("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true});
 
   if(!ok){athletes.length=0;renderAll();setGuest();$("bGrid").innerHTML='<p class="empty">Site not set up yet. Add your Supabase details to config.js.</p>';return}
 

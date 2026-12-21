@@ -203,3 +203,46 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 
 /* square medals */
 .mdl,.dot{border-radius:5px}
+
+/* ===== More animation ===== */
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes lanes{to{background-position:39.7px 0}}
+@keyframes stripes{to{background-position:33.1px 0}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes flip{to{transform:rotateY(360deg)}}
+.ticker{display:flex;align-items:stretch;background:#0b3d91;color:#fff;border-radius:12px;overflow:hidden}
+.tklabel{background:#e11d2e;padding:8px 16px;font:900 1.1rem "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em;flex:none;display:flex;align-items:center}
+.tkwin{overflow:hidden;flex:1;display:flex;align-items:center}
+.tkin{display:flex;width:max-content;white-space:nowrap;animation:marquee 30s linear infinite}
+.tkin:hover{animation-play-state:paused}
+.tk{padding:0 28px}
+.tk b{color:#ff8a93;text-transform:uppercase;margin-right:6px}
+header::before{content:"";position:absolute;top:0;bottom:0;right:0;width:36%;pointer-events:none;z-index:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 10px,transparent 10px 30px);animation:stripes 1.6s linear infinite}
+header>*{position:relative;z-index:1}
+.lanes{animation:lanes 1.4s linear infinite}
+#bulletin,.app{animation:fade .4s both}
+.av img,.bpost img{transition:transform .4s}
+.row:hover .av img{transform:scale(1.1)}
+.bpost:hover img{transform:scale(1.06)}
+.big-av{animation:bounceIn .6s .1s both}
+.pass-top h2{animation:slideIn .5s .15s both}
+.pass-top .sch{animation:pop .4s .35s both}
+.pass dl div{animation:rise .45s both}
+.pass dl div:nth-child(1){animation-delay:.05s}
+.pass dl div:nth-child(2){animation-delay:.12s}
+.pass dl div:nth-child(3){animation-delay:.19s}
+.pass dl div:nth-child(4){animation-delay:.26s}
+.pass>.sec:nth-child(4){animation:rise .5s .15s both}
+.pass>.sec:nth-child(5){animation:rise .5s .3s both}
+.pass>.sec:nth-child(6){animation:rise .5s .45s both}
+.modal tbody tr{animation:rise .4s both}
+.modal tbody tr:nth-child(1){animation-delay:0.32s}
+.modal tbody tr:nth-child(2){animation-delay:0.39s}
+.modal tbody tr:nth-child(3){animation-delay:0.46s}
+.modal tbody tr:nth-child(4){animation-delay:0.53s}
+.modal tbody tr:nth-child(5){animation-delay:0.60s}
+.modal tbody tr:nth-child(6){animation-delay:0.67s}
+.mdl:hover,.dot:hover{animation:flip .7s}
+.ach{transition:transform .2s}
+.ach:hover{transform:scale(1.06) rotate(-1.5deg)}
+.bform{animation:pop .3s both}
