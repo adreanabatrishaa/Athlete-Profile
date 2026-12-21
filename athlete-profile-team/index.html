@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athlete Profiles</title>
+<meta name="claude:search" content="A campus athlete profile directory. Browse a list of participants, search by name or sport, and open a profile showing name, IC number, student ID, campus and sports. New athletes can be added with a form. Styled like an event accreditation pass with track lane stripes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+<div class="app">
+  <header>
+    <div>
+      <h1>Athlete <span class="hl">profiles</span></h1>
+      <p>Participants registered for campus sports.</p><div class="stats" id="stats"></div>
+    </div>
+    <div class="hbtns"><button class="btn" id="addBtn" type="button">Add athlete</button><button class="btn" id="logoutBtn" type="button" hidden>Log out</button></div>
+  </header>
+
+  <aside class="panel" aria-label="List of participants">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, ID or campus" aria-label="Search participants">
+      <select id="sportFilter" aria-label="Filter by sport"></select>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+  </aside>
+
+  <div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Athlete profile"><button class="close" id="closeBtn" type="button" aria-label="Close">×</button>
+    <section class="pass" id="view" aria-live="polite"></section>
+    <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Achievement" hidden><div class="lbbox"><button class="close" id="lbClose" type="button" aria-label="Close photo">×</button><button class="btn small" id="lbPrint" type="button">Print</button><h3 id="lbTitle">Achievements</h3><div id="lbBody"></div></div></div>
+    <section id="formWrap" hidden>
+      <form id="form" novalidate>
+        <h2 id="formTitle">New athlete</h2>
+        <label>Full name<input id="fName" required autocomplete="off"></label>
+        <label>IC number<small>12 digits, e.g. 030215-10-1234</small><input id="fIc" inputmode="numeric" maxlength="14" required autocomplete="off"></label>
+        <label>Student ID<input id="fSid" required autocomplete="off"></label>
+        <label>Campus<select id="fCampus" required><option value="">Choose campus</option><option>Cyberjaya Campus</option><option>Melaka Campus</option></select></label>
+        <label>Scholarship<select id="fSch"><option value="">Choose scholarship</option><option value="100">100% Scholarship</option><option value="50">50% Scholarship</option></select></label>
+        <label class="full">Photo<small>Optional. Any image; it is resized automatically.</small><input id="fPhoto" type="file" accept="image/*"><img id="pPrev" alt="Photo preview" hidden></label>
+        <div class="full"><button class="btn ghost small" type="button" id="rmPhoto" hidden>Remove photo</button></div>
+        <label class="full">Sports<small>Separate with commas, e.g. Badminton, Futsal</small><input id="fSports" required autocomplete="off"></label>
+        <div class="full picks" id="picks" aria-label="Quick pick sports"></div>
+        <div class="full tsec"><h3>Tournaments</h3><div id="tRows"></div><button class="btn ghost small" type="button" id="tAddRow">Add tournament</button><datalist id="sportList"></datalist><datalist id="wakilList"><option value="Cyberjaya Campus"><option value="Melaka Campus"><option value="University"><option value="State"></datalist></div>
+        <div class="full tsec"><h3>Achievements</h3><div id="aRows"></div><button class="btn ghost small" type="button" id="aAddRow">Add achievement</button></div>
+        <p class="err" id="err" role="alert"></p>
+        <div class="acts">
+          <button class="btn" type="submit" id="saveBtn">Save athlete</button>
+          <button class="btn ghost" type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div></div>
+</div>
+
+<div class="login" id="login"><form id="loginForm"><h2>Team login</h2><label>Email<input id="lEmail" type="email" required autocomplete="username"></label><label>Password<input id="lPass" type="password" required autocomplete="current-password"></label><p class="err" id="lErr" role="alert"></p><button class="btn" type="submit">Log in</button></form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<div id="printArea"></div>
+<script src="script.js"></script>
+<script src="db.js"></script>
+</body>
+</html>
