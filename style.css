@@ -245,3 +245,4 @@ header>*{position:relative;z-index:1}
 .mdl:hover,.dot:hover{animation:flip .7s}
 .ach{transition:transform .2s}
 .ach:hover{transform:scale(1.06) rotate(-1.5deg)}
+.bform{animation:pop .3s both}
