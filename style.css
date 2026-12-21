@@ -192,3 +192,11 @@ header p{animation:slideIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
 .chip:hover{transform:scale(1.06)}
 body::before{animation:drift 26s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* medal next to tournament result, with a shine */
+@keyframes shine{0%,45%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.res{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.mdl{position:relative;display:inline-block;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.95);box-shadow:0 1px 5px rgba(0,0,0,.4);overflow:hidden;animation:glint 3s ease-in-out infinite}
+.mdl::after{content:"";position:absolute;inset:-60% -10%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);animation:shine 2.4s ease-in-out infinite}
+tr:nth-child(2n) .mdl,tr:nth-child(2n) .mdl::after{animation-delay:.7s}
+tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}

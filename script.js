@@ -72,7 +72,7 @@ function tournamentsHtml(a){
     var it=(x.items&&x.items.length)?x.items:[{category:"",result:""}];
     return it.map(function(c,j){
       var sp=' rowspan="'+it.length+'"';
-      return'<tr>'+(j===0?'<td'+sp+'>'+esc(x.name)+'</td><td'+sp+'>'+esc(fmtMonth(x.month))+'</td>':'')+'<td>'+esc(c.category||"-")+'</td><td>'+esc(c.result||"-")+'</td>'+(j===0?'<td'+sp+'>'+esc(x.wakil||"-")+'</td>':'')+'</tr>';
+      return'<tr>'+(j===0?'<td'+sp+'>'+esc(x.name)+'</td><td'+sp+'>'+esc(fmtMonth(x.month))+'</td>':'')+'<td>'+esc(c.category||"-")+'</td><td>'+resHtml(c.result)+'</td>'+(j===0?'<td'+sp+'>'+esc(x.wakil||"-")+'</td>':'')+'</tr>';
     }).join("");
   }).join(""):'<tr><td colspan="5" class="empty">No tournaments yet. Use Edit profile to add one.</td></tr>';
   return'<div class="sec"><h3>Tournaments joined</h3><div class="tbl"><table><thead><tr><th>Tournament</th><th>Month</th><th>Category</th><th>Result</th><th>Representing</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
@@ -253,3 +253,5 @@ function countUp(){
     requestAnimationFrame(step);
   });
 }
+
+function resHtml(r){return r?'<span class="res"><i class="mdl m'+esc(r)+'" aria-hidden="true"></i>'+esc(r)+'</span>':'-'}
