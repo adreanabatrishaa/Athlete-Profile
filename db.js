@@ -1,9 +1,54 @@
 (function(){
-  var cfg=window.APP_CONFIG||{},$=function(id){return document.getElementById(id)};
+  var cfg=window.APP_CONFIG||{},$=function(id){return document.getElementById(id)},B=document.body;
   var ok=cfg.SUPABASE_URL&&cfg.SUPABASE_KEY&&cfg.SUPABASE_URL.indexOf("YOUR-")<0;
   var sb=ok?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY):null;
-  function lock(on){document.body.classList.toggle("locked",on);$("login").hidden=!on;$("logoutBtn").hidden=on}
+  var posts=[];
   function note(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
+
+  // Views: guest (public bulletin), team in athletes area, team in bulletin
+  function setGuest(){
+    B.classList.add("locked");B.classList.remove("vb");
+    $("login").hidden=true;$("logoutBtn").hidden=true;
+    $("bLogin").hidden=false;$("bApp").hidden=true;$("bForm").hidden=true;renderPosts();
+  }
+  function setTeam(view){
+    B.classList.remove("locked");B.classList.toggle("vb",view==="bulletin");
+    $("login").hidden=true;$("logoutBtn").hidden=false;
+    $("bLogin").hidden=true;$("bApp").hidden=false;$("bForm").hidden=false;renderPosts();
+  }
+
+  // Bulletin posts (public to read, team only to write)
+  function fmt(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+  function renderPosts(){
+    var team=!B.classList.contains("locked");
+    $("bGrid").innerHTML=posts.length?posts.map(function(p){
+      return'<article class="bpost">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':'')+'<div class="bbody"><span class="btag">'+esc(p.category||"News")+'</span><h3>'+esc(p.title)+'</h3><small>'+fmt(p.created_at)+'</small>'+(p.body?'<p>'+esc(p.body)+'</p>':'')+(team?'<div><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
+    }).join(""):'<p class="empty">No posts yet.</p>';
+  }
+  async function loadPosts(){
+    var r=await sb.from("bulletins").select("*").order("created_at",{ascending:false});
+    if(r.error){$("bGrid").innerHTML='<p class="empty">Could not load the bulletin: '+esc(r.error.message)+'</p>';return}
+    posts=r.data;renderPosts();
+  }
+  $("bGrid").addEventListener("click",async function(e){
+    var id=e.target.dataset.bdel;if(!id)return;
+    if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to delete";return}
+    var r=await sb.from("bulletins").delete().eq("id",id);
+    if(r.error){note("Could not delete: "+r.error.message);return}
+    loadPosts();
+  });
+  $("bForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var t=$("bTitle").value.trim();
+    if(!t){$("bErr").textContent="Enter a title.";return}
+    var f=$("bPhoto").files[0];
+    var photo=await new Promise(function(res){f?readPhoto(f,res,800):res("")});
+    var r=await sb.from("bulletins").insert({title:t,category:$("bCat").value,body:$("bText").value.trim(),photo:photo||null});
+    if(r.error){$("bErr").textContent="Could not post: "+r.error.message;return}
+    $("bForm").reset();$("bErr").textContent="";loadPosts();
+  });
+
+  // Athletes data (team only)
   async function loadAll(){
     var r=await sb.from("athletes").select("id,data").order("updated_at",{ascending:true});
     if(r.error){note("Could not load data: "+r.error.message);return}
@@ -22,15 +67,25 @@
     var r=await sb.from("athletes").delete().eq("id",a._id);
     if(r.error)note("Could not delete: "+r.error.message);
   };
-  if(!ok){lock(true);$("lErr").textContent="Set SUPABASE_URL and SUPABASE_KEY in config.js first.";return}
+
+  // Navigation and login
+  $("bLogin").addEventListener("click",function(){$("login").hidden=false;$("lEmail").focus()});
+  $("lCancel").addEventListener("click",function(){$("login").hidden=true;$("lErr").textContent=""});
+  $("toBulletin").addEventListener("click",function(){closeModal();setTeam("bulletin")});
+  $("bApp").addEventListener("click",function(){setTeam("app")});
+
+  if(!ok){athletes.length=0;renderAll();setGuest();$("bGrid").innerHTML='<p class="empty">Site not set up yet. Add your Supabase details to config.js.</p>';return}
+
   $("loginForm").addEventListener("submit",async function(e){
     e.preventDefault();$("lErr").textContent="";
     var r=await sb.auth.signInWithPassword({email:$("lEmail").value.trim(),password:$("lPass").value});
     if(r.error){$("lErr").textContent=r.error.message;return}
-    $("lPass").value="";lock(false);loadAll();
+    $("lPass").value="";setTeam("app");loadAll();
   });
   $("logoutBtn").addEventListener("click",async function(){
-    await sb.auth.signOut();closeModal();athletes.length=0;renderAll();lock(true);
+    await sb.auth.signOut();closeModal();athletes.length=0;renderAll();setGuest();
   });
-  sb.auth.getSession().then(function(r){if(r.data.session){lock(false);loadAll()}else lock(true)});
+  athletes.length=0;renderAll();
+  loadPosts();
+  sb.auth.getSession().then(function(r){if(r.data.session){setTeam("app");loadAll()}else setGuest()});
 })();

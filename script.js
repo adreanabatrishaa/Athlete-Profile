@@ -14,11 +14,11 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function initials(n){var p=n.trim().split(/\s+/);return((p[0]||"")[0]||"")+((p[1]||"")[0]||"")}
 function av(a){return a.photo?'<img src="'+esc(a.photo)+'" alt="">':esc(initials(a.name).toUpperCase())}
-function readPhoto(f,cb){
+function readPhoto(f,cb,max){
   if(!f||!/^image\//.test(f.type))return cb(null);
   var r=new FileReader();
   r.onload=function(){var im=new Image();im.onload=function(){
-    var s=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    var s=Math.min(1,(max||400)/Math.max(im.width,im.height)),c=document.createElement("canvas");
     c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     cb(c.toDataURL("image/jpeg",0.85));
@@ -86,7 +86,7 @@ function renderStats(){
 function achievementsHtml(a){
   var t=a.achievements||[];
   var body=t.length?'<div class="gal">'+t.slice(0,3).map(function(x){return'<figure class="ach">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'</figure>'}).join("")+'</div>':'<p class="empty" style="padding:0">No achievements yet. Use Edit profile to add photos and descriptions.</p>';
-  var btn=t.length?'<button class="btn ghost small seemore" type="button" data-aview="page">See more</button><span class="cnt">'+t.length+(t.length===1?' photo':' photos')+'</span><button class="btn ghost small" type="button" data-print="1">Print</button>':'';
+  var btn=t.length?'<button class="btn ghost small seemore" type="button" data-aview="page">See more</button><span class="cnt">'+t.length+(t.length===1?' photo':' photos')+'</span>':'';
   return'<div class="sec"><div class="achhead"><h3>Achievements</h3>'+btn+'</div>'+body+'</div>';
 }
 function renderAll(){renderFilter();renderList();renderProfile();renderStats()}
@@ -99,7 +99,6 @@ $("view").addEventListener("click",function(e){
   if(e.target.id==="icToggle"){revealed=!revealed;renderProfile()}
   if(e.target.id==="edit")showForm(true,selected);
   if(e.target.dataset.aview!==undefined)openLb(0,e.target);
-  if(e.target.dataset.print!==undefined)printAch();
   
   if(e.target.id==="del"){
     if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to confirm removal";return}
@@ -110,14 +109,6 @@ $("q").addEventListener("input",renderList);
 $("sportFilter").addEventListener("change",renderList);
 
 var editing=-1,formT=[],formA=[],lbBtn=null,achOpen=false;
-function printAch(){
-  var a=athletes[selected],t=a.achievements||[];
-  $("printArea").innerHTML='<h1>Achievements \u2013 '+esc(a.name)+'</h1><p>'+esc(a.campus)+'</p><div class="lgrid">'+t.map(function(x){return'<figure class="lcell">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+(x.desc?'<figcaption>'+esc(x.desc)+'</figcaption>':'')+'</figure>'}).join("")+'</div>';
-  document.body.classList.add("printing");
-  window.print();
-}
-window.addEventListener("afterprint",function(){document.body.classList.remove("printing")});
-$("lbPrint").addEventListener("click",printAch);
 function openLb(i,btn){
   var t=athletes[selected].achievements||[];
   var a=athletes[selected];
