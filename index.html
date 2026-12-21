@@ -55,7 +55,8 @@
 </div>
 
 <section id="bulletin"><div class="bwrap">
-  <header><div><h1>Sports <span class="hl">Bulletin</span></h1><p>News, results and upcoming events from our athletes.</p></div><div class="hbtns"><button class="btn" id="bLogin" type="button">Team login</button><button class="btn" id="bApp" type="button" hidden>Athletes</button></div></header>
+  <header><div><h1>Sports <span class="hl">Bulletin</span></h1><p>News, results and upcoming events from our athletes.</p></div><div class="hbtns"><button class="btn" id="bLogin" type="button">Team login</button><button class="btn" id="bNew" type="button" hidden>Create post</button><button class="btn" id="bApp" type="button" hidden>Athletes</button></div></header>
+  <div class="ticker" id="ticker" hidden></div>
   <form class="bform" id="bForm" novalidate hidden>
     <h2>New post</h2>
     <label>Title<input id="bTitle" autocomplete="off"></label>
@@ -63,7 +64,7 @@
     <label class="full">Details<textarea id="bText" rows="3"></textarea></label>
     <label class="full">Photo<small>Optional</small><input id="bPhoto" type="file" accept="image/*"></label>
     <p class="err" id="bErr" role="alert"></p>
-    <div class="acts"><button class="btn" type="submit">Post</button></div>
+    <div class="acts"><button class="btn" type="submit">Post</button><button class="btn ghost" type="button" id="bCancel">Cancel</button></div>
   </form>
   <div class="bgrid" id="bGrid"></div>
 </div></section>
