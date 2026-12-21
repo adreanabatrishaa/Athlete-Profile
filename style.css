@@ -127,6 +127,12 @@ tbody tr:last-child td{border-bottom:0}
 [hidden]{display:none!important}
 @media(max-width:820px){.app{grid-template-columns:1fr}ul.list{grid-template-columns:repeat(2,1fr)}header h1{font-size:2.4rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+body.locked .app{display:none}
+.login{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:linear-gradient(115deg,#0b3d91 0 60%,#e11d2e 60% 68%,#fff 68% 71%,#0b3d91 71%)}
+.login form{background:var(--surface);padding:24px;border-radius:14px;width:100%;max-width:380px;display:grid;gap:12px;grid-template-columns:1fr}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b3d91;color:#fff;padding:10px 16px;border-radius:10px;z-index:200;max-width:90vw}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:6px 18px 20px}
 .lcell{margin:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .lcell figcaption{padding:10px 12px 14px;font-size:.95rem}

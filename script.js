@@ -103,7 +103,7 @@ $("view").addEventListener("click",function(e){
   
   if(e.target.id==="del"){
     if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to confirm removal";return}
-    athletes.splice(selected,1);selected=0;revealed=false;renderAll();closeModal();
+    var gone=athletes.splice(selected,1)[0];if(window.removeRemote)removeRemote(gone);selected=0;revealed=false;renderAll();closeModal();
   }
 });
 $("q").addEventListener("input",renderList);
@@ -248,7 +248,7 @@ $("form").addEventListener("submit",function(e){
   var bad=formT.some(function(x){var n=x.name.trim();var has=n||x.month||x.wakil.trim()||x.items.some(function(c){return c.category.trim()||c.result});return has&&(!n||!x.month)});
   if(bad){$("err").textContent="Each tournament needs a name and a month, or remove the row.";return}
   var rec={name:name,ic:ic,sid:sid,campus:campus,sports:sports,photo:photoData,scholarship:$("fSch").value,tournaments:formT.filter(function(x){return x.name.trim()&&x.month}).map(function(x){return{name:x.name.trim(),month:x.month,wakil:(x.wakil||"").trim(),items:x.items.map(function(c){return{category:(c.category||"").trim(),result:c.result||""}}).filter(function(c){return c.category||c.result})}}).sort(function(x,y){return x.month<y.month?1:-1}),achievements:formA.filter(function(x){return x.photo||(x.desc||"").trim()}).map(function(x){return{photo:x.photo||"",desc:(x.desc||"").trim()}})};
-  if(editing>-1){athletes[editing]=rec;selected=editing}else{athletes.push(rec);selected=athletes.length-1}
-  editing=-1;revealed=false;showForm(false);renderAll();
+  if(editing>-1){rec._id=athletes[editing]._id;athletes[editing]=rec;selected=editing}else{athletes.push(rec);selected=athletes.length-1}
+  if(window.persist)persist(athletes[selected]);editing=-1;revealed=false;showForm(false);renderAll();
 });
 renderAll();
