@@ -1,3 +1,5 @@
+// Athlete Profile - page logic (sample data, profile popup, forms, medals).
+// Saving to the database is handled in db.js.
 function ph(t,c1,c2){
   var s="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+c1+"'/><stop offset='1' stop-color='"+c2+"'/></linearGradient></defs><rect width='400' height='400' fill='url(#g)'/><circle cx='200' cy='170' r='80' fill='rgba(255,255,255,.28)' stroke='#fff' stroke-width='10'/><text x='200' y='195' font-size='72' font-family='Impact,sans-serif' text-anchor='middle' fill='#fff'>"+t+"</text><text x='200' y='340' font-size='34' font-family='Arial,sans-serif' text-anchor='middle' fill='#fff'>Achievement</text></svg>";
   return"data:image/svg+xml;utf8,"+encodeURIComponent(s);
@@ -93,7 +95,7 @@ function renderAll(){renderFilter();renderList();renderProfile();renderStats()}
 
 $("list").addEventListener("click",function(e){
   var b=e.target.closest(".row");if(!b)return;
-  achOpen=false;selected=+b.dataset.i;revealed=false;showForm(false);renderProfile();openModal();
+  selected=+b.dataset.i;revealed=false;showForm(false);renderProfile();openModal();
 });
 $("view").addEventListener("click",function(e){
   if(e.target.id==="icToggle"){revealed=!revealed;renderProfile()}
@@ -108,7 +110,7 @@ $("view").addEventListener("click",function(e){
 $("q").addEventListener("input",renderList);
 $("sportFilter").addEventListener("change",renderList);
 
-var editing=-1,formT=[],formA=[],lbBtn=null,achOpen=false;
+var editing=-1,formT=[],formA=[],lbBtn=null;
 function openLb(i,btn){
   var t=athletes[selected].achievements||[];
   var a=athletes[selected];
@@ -118,7 +120,6 @@ function openLb(i,btn){
 }
 function closeLb(){$("lightbox").hidden=true;if(lbBtn&&document.body.contains(lbBtn))lbBtn.focus()}
 $("lbClose").addEventListener("click",closeLb);
-$("lbBody").addEventListener("click",function(e){var h=e.target.closest(".heart");if(h)h.setAttribute("aria-pressed",h.getAttribute("aria-pressed")==="true"?"false":"true")});
 $("lightbox").addEventListener("click",function(e){if(e.target===this)closeLb()});
 function renderARows(){
   $("aRows").innerHTML=formA.map(function(x,i){

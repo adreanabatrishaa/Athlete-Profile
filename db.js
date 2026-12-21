@@ -1,3 +1,5 @@
+// Athlete Profile - Supabase: team login, shared athlete data, public sports bulletin.
+// Your project URL and public key live in config.js.
 (function(){
   var cfg=window.APP_CONFIG||{},$=function(id){return document.getElementById(id)},B=document.body;
   var ok=cfg.SUPABASE_URL&&cfg.SUPABASE_KEY&&cfg.SUPABASE_URL.indexOf("YOUR-")<0;
@@ -96,5 +98,5 @@
   });
   athletes.length=0;renderAll();
   loadPosts();
-  sb.auth.getSession().then(function(r){if(r.data.session){setTeam("app");loadAll()}else setGuest()});
+  sb.auth.getSession().then(function(r){if(r.data.session){setTeam("app");loadAll()}else setGuest()}).catch(function(){setGuest()});
 })();
