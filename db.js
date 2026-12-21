@@ -22,6 +22,9 @@
   function fmt(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
   function renderPosts(){
     var team=!B.classList.contains("locked");
+    var tk=posts.map(function(p){return'<span class="tk"><b>'+esc(p.category||"News")+'</b> '+esc(p.title)+'</span>'}).join("");
+    $("ticker").hidden=!posts.length;
+    $("ticker").innerHTML=posts.length?'<span class="tklabel">Latest</span><div class="tkwin"><div class="tkin" style="animation-duration:'+Math.max(20,posts.length*9)+'s">'+tk+tk+'</div></div>':'';
     $("bGrid").innerHTML=posts.length?posts.map(function(p){
       return'<article class="bpost">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':'')+'<div class="bbody"><span class="btag">'+esc(p.category||"News")+'</span><h3>'+esc(p.title)+'</h3><small>'+fmt(p.created_at)+'</small>'+(p.body?'<p>'+esc(p.body)+'</p>':'')+(team?'<div><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
     }).join(""):'<p class="empty">No posts yet.</p>';
