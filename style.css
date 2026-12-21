@@ -200,3 +200,6 @@ body::before{animation:drift 26s ease-in-out infinite alternate}
 .mdl::after{content:"";position:absolute;inset:-60% -10%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%);animation:shine 2.4s ease-in-out infinite}
 tr:nth-child(2n) .mdl,tr:nth-child(2n) .mdl::after{animation-delay:.7s}
 tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
+
+/* square medals */
+.mdl,.dot{border-radius:5px}
