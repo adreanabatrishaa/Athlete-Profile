@@ -2,7 +2,8 @@
   var cfg=window.APP_CONFIG||{},$=function(id){return document.getElementById(id)},B=document.body;
   var ok=cfg.SUPABASE_URL&&cfg.SUPABASE_KEY&&cfg.SUPABASE_URL.indexOf("YOUR-")<0;
   var sb=ok?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY):null;
-  var posts=[];
+  var posts=[],firstPosts=true;
+  function intro(id){var e=$(id);e.classList.add("intro");setTimeout(function(){e.classList.remove("intro")},1400)}
   function note(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
 
   // Views: guest (public bulletin), team in athletes area, team in bulletin
@@ -28,7 +29,7 @@
   async function loadPosts(){
     var r=await sb.from("bulletins").select("*").order("created_at",{ascending:false});
     if(r.error){$("bGrid").innerHTML='<p class="empty">Could not load the bulletin: '+esc(r.error.message)+'</p>';return}
-    posts=r.data;renderPosts();
+    posts=r.data;renderPosts();if(firstPosts){firstPosts=false;intro("bGrid")}
   }
   $("bGrid").addEventListener("click",async function(e){
     var id=e.target.dataset.bdel;if(!id)return;
@@ -54,7 +55,7 @@
     if(r.error){note("Could not load data: "+r.error.message);return}
     athletes.length=0;
     r.data.forEach(function(row){var a=row.data;a._id=row.id;athletes.push(a)});
-    selected=0;renderAll();
+    selected=0;renderAll();intro("list");
   }
   window.persist=async function(a){
     var d=JSON.parse(JSON.stringify(a));delete d._id;var r;

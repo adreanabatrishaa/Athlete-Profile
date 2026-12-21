@@ -150,3 +150,45 @@ body.vb .app{display:none}
 .bbody small{color:var(--muted)}
 .bbody p{margin:0;white-space:pre-wrap}
 .btag{justify-self:start;background:#0b3d91;color:#fff;font:800 .95rem "Big Shoulders Display",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 12px;border-radius:999px}
+
+/* ===== Animations ===== */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes glint{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes drift{from{transform:scale(1.04) translate(-8px,-6px)}to{transform:scale(1.04) translate(8px,6px)}}
+header{position:relative}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);animation:sweep 6s ease-in-out infinite}
+header h1{animation:slideIn .6s cubic-bezier(.2,.8,.2,1) both}
+header p{animation:slideIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
+.stats .medal{animation:rise .6s .25s both}
+.dot{animation:glint 3.2s ease-in-out infinite}
+.medal:nth-child(2) .dot{animation-delay:.5s}
+.medal:nth-child(3) .dot{animation-delay:1s}
+.intro>li,.intro>.bpost{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.intro>*:nth-child(1){animation-delay:0.00s}
+.intro>*:nth-child(2){animation-delay:0.06s}
+.intro>*:nth-child(3){animation-delay:0.12s}
+.intro>*:nth-child(4){animation-delay:0.18s}
+.intro>*:nth-child(5){animation-delay:0.24s}
+.intro>*:nth-child(6){animation-delay:0.30s}
+.intro>*:nth-child(7){animation-delay:0.36s}
+.intro>*:nth-child(8){animation-delay:0.42s}
+.intro>*:nth-child(9){animation-delay:0.48s}
+.intro>*:nth-child(10){animation-delay:0.54s}
+.intro>*:nth-child(11){animation-delay:0.60s}
+.intro>*:nth-child(12){animation-delay:0.66s}
+.overlay,.lb,.login{animation:fade .2s both}
+.modal,.lbbox,.login form{animation:pop .3s cubic-bezier(.2,.9,.3,1.15) both}
+.toast{animation:fade .25s both}
+.btn{transition:transform .12s,filter .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 6px 14px rgba(11,61,145,.25)}
+.btn:active{transform:translateY(0) scale(.97)}
+.bpost{transition:transform .18s,box-shadow .18s}
+.bpost:hover{transform:translateY(-5px);box-shadow:0 12px 24px rgba(11,61,145,.22)}
+.chip{transition:transform .12s}
+.chip:hover{transform:scale(1.06)}
+body::before{animation:drift 26s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

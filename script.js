@@ -81,7 +81,7 @@ function renderStats(){
   var m={Gold:0,Silver:0,Bronze:0};
   athletes.forEach(function(a){(a.tournaments||[]).forEach(function(t){(t.items||[]).forEach(function(c){if(m[c.result]!==undefined)m[c.result]++})})});
   var d=[[m.Gold,"Gold"],[m.Silver,"Silver"],[m.Bronze,"Bronze"]];
-  $("stats").innerHTML=d.map(function(x){return'<div class="medal"><i class="dot m'+x[1]+'" aria-hidden="true"></i><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
+  $("stats").innerHTML=d.map(function(x){return'<div class="medal"><i class="dot m'+x[1]+'" aria-hidden="true"></i><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");countUp();
 }
 function achievementsHtml(a){
   var t=a.achievements||[];
@@ -243,3 +243,13 @@ $("form").addEventListener("submit",function(e){
   if(window.persist)persist(athletes[selected]);editing=-1;revealed=false;showForm(false);renderAll();
 });
 renderAll();
+
+function countUp(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  [].forEach.call(document.querySelectorAll(".stats b"),function(b){
+    var to=+b.textContent,t0=null;if(!to)return;
+    b.textContent="0";
+    function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/900,1);b.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  });
+}
