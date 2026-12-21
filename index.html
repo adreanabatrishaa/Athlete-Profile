@@ -15,7 +15,7 @@
       <h1>Athlete <span class="hl">profiles</span></h1>
       <p>Participants registered for campus sports.</p><div class="stats" id="stats"></div>
     </div>
-    <div class="hbtns"><button class="btn" id="addBtn" type="button">Add athlete</button><button class="btn" id="logoutBtn" type="button" hidden>Log out</button></div>
+    <div class="hbtns"><button class="btn" id="toBulletin" type="button">Bulletin</button><button class="btn" id="addBtn" type="button">Add athlete</button><button class="btn" id="logoutBtn" type="button" hidden>Log out</button></div>
   </header>
 
   <aside class="panel" aria-label="List of participants">
@@ -29,7 +29,7 @@
 
   <div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Athlete profile"><button class="close" id="closeBtn" type="button" aria-label="Close">×</button>
     <section class="pass" id="view" aria-live="polite"></section>
-    <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Achievement" hidden><div class="lbbox"><button class="close" id="lbClose" type="button" aria-label="Close photo">×</button><button class="btn small" id="lbPrint" type="button">Print</button><h3 id="lbTitle">Achievements</h3><div id="lbBody"></div></div></div>
+    <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Achievement" hidden><div class="lbbox"><button class="close" id="lbClose" type="button" aria-label="Close photo">×</button><h3 id="lbTitle">Achievements</h3><div id="lbBody"></div></div></div>
     <section id="formWrap" hidden>
       <form id="form" novalidate>
         <h2 id="formTitle">New athlete</h2>
@@ -54,10 +54,22 @@
   </div></div>
 </div>
 
-<div class="login" id="login"><form id="loginForm"><h2>Team login</h2><label>Email<input id="lEmail" type="email" required autocomplete="username"></label><label>Password<input id="lPass" type="password" required autocomplete="current-password"></label><p class="err" id="lErr" role="alert"></p><button class="btn" type="submit">Log in</button></form></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<section id="bulletin"><div class="bwrap">
+  <header><div><h1>Sports <span class="hl">Bulletin</span></h1><p>News, results and upcoming events from our athletes.</p></div><div class="hbtns"><button class="btn" id="bLogin" type="button">Team login</button><button class="btn" id="bApp" type="button" hidden>Athletes</button></div></header>
+  <form class="bform" id="bForm" novalidate hidden>
+    <h2>New post</h2>
+    <label>Title<input id="bTitle" autocomplete="off"></label>
+    <label>Category<select id="bCat"><option>News</option><option>Result</option><option>Event</option><option>Announcement</option></select></label>
+    <label class="full">Details<textarea id="bText" rows="3"></textarea></label>
+    <label class="full">Photo<small>Optional</small><input id="bPhoto" type="file" accept="image/*"></label>
+    <p class="err" id="bErr" role="alert"></p>
+    <div class="acts"><button class="btn" type="submit">Post</button></div>
+  </form>
+  <div class="bgrid" id="bGrid"></div>
+</div></section>
+<div class="login" id="login" hidden><form id="loginForm"><h2>Team login</h2><label>Email<input id="lEmail" type="email" required autocomplete="username"></label><label>Password<input id="lPass" type="password" required autocomplete="current-password"></label><p class="err" id="lErr" role="alert"></p><button class="btn" type="submit">Log in</button><button class="btn ghost" type="button" id="lCancel">Back to bulletin</button></form></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<div id="printArea"></div>
 <script src="script.js"></script>
 <script src="db.js"></script>
 </body>
