@@ -125,7 +125,9 @@ function printPhoto(){
   var a=athletes[selected];
   $("printArea").innerHTML='<h1>Achievement</h1><p>'+esc(a.name)+' \u00b7 '+esc(a.campus)+'</p><img class="pimg" src="'+esc(pvItem.photo||"")+'" alt=""><p>'+esc(pvItem.desc||"")+'</p>';
   document.body.classList.add("printing");
-  window.print();
+  // wait for the photo to be ready so the print preview is not blank
+  var im=$("printArea").querySelector("img"),ready=(im&&im.decode)?im.decode().catch(function(){}):Promise.resolve();
+  ready.then(function(){setTimeout(function(){window.print()},150)});
 }
 window.addEventListener("afterprint",function(){document.body.classList.remove("printing")});
 $("pvClose").addEventListener("click",closePv);
