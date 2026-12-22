@@ -122,8 +122,7 @@ function openPv(i,el){
 function closePv(){$("photoView").hidden=true;if(pvBtn&&document.body.contains(pvBtn))pvBtn.focus()}
 function printPhoto(){
   if(!pvItem)return;
-  var a=athletes[selected];
-  $("printArea").innerHTML='<h1>Achievement</h1><p>'+esc(a.name)+' \u00b7 '+esc(a.campus)+'</p><img class="pimg" src="'+esc(pvItem.photo||"")+'" alt=""><p>'+esc(pvItem.desc||"")+'</p>';
+  $("printArea").innerHTML='<img class="pimg" src="'+esc(pvItem.photo||"")+'" alt="">';
   document.body.classList.add("printing");
   // wait for the photo to be ready so the print preview is not blank
   var im=$("printArea").querySelector("img"),ready=(im&&im.decode)?im.decode().catch(function(){}):Promise.resolve();
