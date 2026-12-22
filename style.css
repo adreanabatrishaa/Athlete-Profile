@@ -219,3 +219,21 @@ header>*{position:relative;z-index:1}
 .ach{transition:transform .2s}
 .ach:hover{transform:scale(1.06) rotate(-1.5deg)}
 .bform{animation:pop .3s both}
+
+/* Achievement photo viewer + print */
+.pv{position:fixed;inset:0;z-index:80;background:rgba(5,10,25,.86);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s both}
+.pvbox{position:relative;background:var(--surface);border-radius:14px;width:100%;max-width:560px;max-height:94vh;overflow:auto;animation:pop .3s both}
+.pvbox img{width:100%;max-height:68vh;object-fit:contain;display:block;background:#000}
+.pvbox p{margin:0;padding:14px 18px}
+.pvbox .close{position:absolute;top:8px;right:8px}
+.pvact{padding:0 18px 18px}
+.ach img,.lcell img{cursor:zoom-in}
+#printArea{display:none}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing{background:#fff!important}
+  body.printing::before{display:none}
+  body.printing #printArea{display:block}
+  #printArea h1{font-size:28pt;color:#0b3d91}
+  #printArea .pimg{width:100%;max-height:70vh;object-fit:contain}
+}

@@ -87,7 +87,7 @@ function renderStats(){
 }
 function achievementsHtml(a){
   var t=a.achievements||[];
-  var body=t.length?'<div class="gal">'+t.slice(0,3).map(function(x){return'<figure class="ach">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+'</figure>'}).join("")+'</div>':'<p class="empty" style="padding:0">No achievements yet. Use Edit profile to add photos and descriptions.</p>';
+  var body=t.length?'<div class="gal">'+t.slice(0,3).map(function(x,i){return'<figure class="ach">'+(x.photo?'<img data-pv="'+i+'" title="Click to view and print" src="'+esc(x.photo)+'" alt="Achievement photo">':'')+'</figure>'}).join("")+'</div>':'<p class="empty" style="padding:0">No achievements yet. Use Edit profile to add photos and descriptions.</p>';
   var btn=t.length?'<button class="btn ghost small seemore" type="button" data-aview="page">See more</button><span class="cnt">'+t.length+(t.length===1?' photo':' photos')+'</span>':'';
   return'<div class="sec"><div class="achhead"><h3>Achievements</h3>'+btn+'</div>'+body+'</div>';
 }
@@ -101,6 +101,7 @@ $("view").addEventListener("click",function(e){
   if(e.target.id==="icToggle"){revealed=!revealed;renderProfile()}
   if(e.target.id==="edit")showForm(true,selected);
   if(e.target.dataset.aview!==undefined)openLb(0,e.target);
+  if(e.target.dataset.pv!==undefined)openPv(+e.target.dataset.pv,e.target);
   
   if(e.target.id==="del"){
     if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to confirm removal";return}
@@ -111,11 +112,31 @@ $("q").addEventListener("input",renderList);
 $("sportFilter").addEventListener("change",renderList);
 
 var editing=-1,formT=[],formA=[],lbBtn=null;
+// Single achievement photo viewer: click a photo to see it big, with a Print button for that photo only.
+var pvBtn=null,pvItem=null;
+function openPv(i,el){
+  var x=(athletes[selected].achievements||[])[i];if(!x)return;
+  pvItem=x;$("pvImg").src=x.photo||"";$("pvText").textContent=x.desc||"";
+  $("photoView").hidden=false;pvBtn=el;$("pvClose").focus();
+}
+function closePv(){$("photoView").hidden=true;if(pvBtn&&document.body.contains(pvBtn))pvBtn.focus()}
+function printPhoto(){
+  if(!pvItem)return;
+  var a=athletes[selected];
+  $("printArea").innerHTML='<h1>Achievement</h1><p>'+esc(a.name)+' \u00b7 '+esc(a.campus)+'</p><img class="pimg" src="'+esc(pvItem.photo||"")+'" alt=""><p>'+esc(pvItem.desc||"")+'</p>';
+  document.body.classList.add("printing");
+  window.print();
+}
+window.addEventListener("afterprint",function(){document.body.classList.remove("printing")});
+$("pvClose").addEventListener("click",closePv);
+$("pvPrint").addEventListener("click",printPhoto);
+$("photoView").addEventListener("click",function(e){if(e.target===this)closePv()});
+$("lbBody").addEventListener("click",function(e){if(e.target.dataset.pv!==undefined)openPv(+e.target.dataset.pv,e.target)});
 function openLb(i,btn){
   var t=athletes[selected].achievements||[];
   var a=athletes[selected];
   $("lbTitle").textContent="Achievements \u2013 "+a.name;
-  $("lbBody").innerHTML='<div class="lgrid">'+t.map(function(x){return'<figure class="lcell">'+(x.photo?'<img src="'+esc(x.photo)+'" alt="">':'')+(x.desc?'<figcaption>'+esc(x.desc)+'</figcaption>':'')+'</figure>'}).join("")+'</div>';
+  $("lbBody").innerHTML='<div class="lgrid">'+t.map(function(x,i){return'<figure class="lcell">'+(x.photo?'<img data-pv="'+i+'" title="Click to view and print" src="'+esc(x.photo)+'" alt="Achievement photo">':'')+(x.desc?'<figcaption>'+esc(x.desc)+'</figcaption>':'')+'</figure>'}).join("")+'</div>';
   $("lightbox").hidden=false;lbBtn=btn;$("lbClose").focus();
 }
 function closeLb(){$("lightbox").hidden=true;if(lbBtn&&document.body.contains(lbBtn))lbBtn.focus()}
@@ -157,6 +178,11 @@ function closeModal(){
 $("closeBtn").addEventListener("click",closeModal);
 $("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
 document.addEventListener("keydown",function(e){
+  if(!$("photoView").hidden){
+    if(e.key==="Escape"){closePv();return}
+    if(e.key==="Tab"){var pf=[].slice.call($("photoView").querySelectorAll("button")),pi=pf.indexOf(document.activeElement);e.preventDefault();pf[(pi+(e.shiftKey?-1:1)+pf.length)%pf.length].focus()}
+    return;
+  }
   if(!$("lightbox").hidden){if(e.key==="Escape")closeLb();if(e.key==="Tab")e.preventDefault();return}
   if($("overlay").hidden)return;
   if(e.key==="Escape"){closeModal();return}
