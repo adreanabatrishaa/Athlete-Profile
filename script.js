@@ -52,7 +52,7 @@ function renderList(){
 function renderProfile(){
   var a=athletes[selected];
   if(!a){$("view").innerHTML='<div class="sec"><h3>No athlete selected</h3><p class="empty">Add an athlete to see their profile.</p></div>';return}
-  $("view").innerHTML='<div class="lanes" aria-hidden="true"></div>'+
+  $("view").innerHTML=''+
   '<div class="pass-top"><div class="big-av" aria-hidden="true">'+av(a)+'</div><div><h2>'+esc(a.name)+'</h2><div class="campus">'+esc(a.campus)+'</div>'+schBadge(a)+'<div class="pbtns"><button class="btn small" type="button" data-pedit="1">Edit photo</button>'+(a.photo?'<button class="btn small" type="button" data-pdl="1">Download photo</button>':'')+'</div></div></div>'+
   '<dl><div><dt>IC number</dt><dd>'+esc(a.ic)+'</dd></div>'+
   '<div><dt>Student ID</dt><dd>'+esc(a.sid)+'</dd></div>'+
