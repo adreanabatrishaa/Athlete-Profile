@@ -28,7 +28,6 @@ function readPhoto(f,cb,max){
   r.readAsDataURL(f);
 }
 function allSports(){var s={};athletes.forEach(function(a){a.sports.forEach(function(x){s[x]=1})});return Object.keys(s).sort()}
-function maskIc(ic){return ic.slice(0,6)+"-••-••"+ic.slice(-2)}
 
 function renderFilter(){
   var cur=$("sportFilter").value;
@@ -54,8 +53,8 @@ function renderProfile(){
   var a=athletes[selected];
   if(!a){$("view").innerHTML='<div class="sec"><h3>No athlete selected</h3><p class="empty">Add an athlete to see their profile.</p></div>';return}
   $("view").innerHTML='<div class="lanes" aria-hidden="true"></div>'+
-  '<div class="pass-top"><div class="big-av" aria-hidden="true">'+av(a)+'</div><div><h2>'+esc(a.name)+'</h2><div class="campus">'+esc(a.campus)+'</div>'+schBadge(a)+'</div></div>'+
-  '<dl><div><dt>IC number</dt><dd><span id="icVal">'+esc(revealed?a.ic:maskIc(a.ic))+'</span><button class="btn ghost small" type="button" id="icToggle">'+(revealed?'Hide':'Show')+'</button></dd></div>'+
+  '<div class="pass-top"><div class="big-av" aria-hidden="true">'+av(a)+'</div><div><h2>'+esc(a.name)+'</h2><div class="campus">'+esc(a.campus)+'</div>'+schBadge(a)+'<div class="pbtns"><button class="btn small" type="button" data-pedit="1">Edit photo</button>'+(a.photo?'<button class="btn small" type="button" data-pdl="1">Download photo</button>':'')+'</div></div></div>'+
+  '<dl><div><dt>IC number</dt><dd>'+esc(a.ic)+'</dd></div>'+
   '<div><dt>Student ID</dt><dd>'+esc(a.sid)+'</dd></div>'+
   '<div><dt>Campus</dt><dd>'+esc(a.campus)+'</dd></div>'+
   '<div><dt>Scholarship</dt><dd>'+esc(schLabel(a))+'</dd></div></dl>'+
@@ -98,11 +97,11 @@ $("list").addEventListener("click",function(e){
   selected=+b.dataset.i;revealed=false;showForm(false);renderProfile();openModal();
 });
 $("view").addEventListener("click",function(e){
-  if(e.target.id==="icToggle"){revealed=!revealed;renderProfile()}
   if(e.target.id==="edit")showForm(true,selected);
   if(e.target.dataset.aview!==undefined)openLb(0,e.target);
   if(e.target.dataset.pv!==undefined)openPv(+e.target.dataset.pv,e.target);
-  
+  if(e.target.dataset.pedit!==undefined)editPhoto();
+  if(e.target.dataset.pdl!==undefined)downloadPhoto();
   if(e.target.id==="del"){
     if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to confirm removal";return}
     var gone=athletes.splice(selected,1)[0];if(window.removeRemote)removeRemote(gone);selected=0;revealed=false;renderAll();closeModal();
@@ -133,6 +132,74 @@ $("pvClose").addEventListener("click",closePv);
 $("pvPrint").addEventListener("click",printPhoto);
 $("photoView").addEventListener("click",function(e){if(e.target===this)closePv()});
 $("lbBody").addEventListener("click",function(e){if(e.target.dataset.pv!==undefined)openPv(+e.target.dataset.pv,e.target)});
+
+// ---- Photo editor: move + zoom to crop a square, change the picture, then apply ----
+var cropImg=null,cropCb=null,cz={s:1,x:0,y:0,base:1},CS=320;
+function openCrop(src,cb){
+  cropCb=cb;cropImg=null;cz={s:1,x:0,y:0,base:1};
+  $("cZoom").value=1;$("crop").hidden=false;
+  if(src)loadCropImg(src);else drawCrop();
+  $("cApply").focus();
+}
+function closeCrop(){$("crop").hidden=true;cropImg=null;cropCb=null}
+function loadCropImg(src){
+  var im=new Image();
+  im.onload=function(){cropImg=im;cz.base=Math.max(CS/im.width,CS/im.height);cz.s=1;cz.x=0;cz.y=0;$("cZoom").value=1;drawCrop()};
+  im.src=src;
+}
+function cropPlace(size){
+  var f=size/CS,k=cz.base*cz.s*f,w=cropImg.width*k,h=cropImg.height*k;
+  var mx=(w-size)/2,my=(h-size)/2;
+  cz.x=Math.max(-mx/f,Math.min(mx/f,cz.x));cz.y=Math.max(-my/f,Math.min(my/f,cz.y));
+  return{x:size/2+cz.x*f-w/2,y:size/2+cz.y*f-h/2,w:w,h:h};
+}
+function drawCrop(){
+  var g=$("cCanvas").getContext("2d");
+  g.fillStyle="#000";g.fillRect(0,0,CS,CS);
+  if(!cropImg){g.fillStyle="#fff";g.font="16px sans-serif";g.textAlign="center";g.fillText("Choose a photo below",CS/2,CS/2);return}
+  var p=cropPlace(CS);g.drawImage(cropImg,p.x,p.y,p.w,p.h);
+}
+(function(){
+  var v=$("cView"),drag=null;
+  v.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};try{if(v.setPointerCapture)v.setPointerCapture(e.pointerId)}catch(x){}});
+  v.addEventListener("pointermove",function(e){
+    if(!drag||!cropImg)return;
+    var r=CS/(v.clientWidth||CS);cz.x+=(e.clientX-drag.x)*r;cz.y+=(e.clientY-drag.y)*r;drag={x:e.clientX,y:e.clientY};drawCrop();
+  });
+  v.addEventListener("pointerup",function(){drag=null});
+  v.addEventListener("pointercancel",function(){drag=null});
+  v.addEventListener("wheel",function(e){
+    e.preventDefault();var z=$("cZoom");z.value=Math.max(1,Math.min(4,+z.value+(e.deltaY<0?.1:-.1)));cz.s=+z.value;drawCrop();
+  },{passive:false});
+})();
+$("cZoom").addEventListener("input",function(){cz.s=+this.value;if(cropImg)drawCrop()});
+$("cFile").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  readPhoto(f,function(d){if(d)loadCropImg(d)},1000);
+  this.value="";
+});
+$("cApply").addEventListener("click",function(){
+  if(!cropImg)return;
+  var o=document.createElement("canvas");o.width=o.height=400;
+  var p=cropPlace(400);o.getContext("2d").drawImage(cropImg,p.x,p.y,p.w,p.h);
+  var out=o.toDataURL("image/jpeg",0.9),cb=cropCb;closeCrop();if(cb)cb(out);
+});
+$("cCancel").addEventListener("click",closeCrop);
+$("crop").addEventListener("click",function(e){if(e.target===this)closeCrop()});
+
+// Profile photo: edit (crop / change) and download
+function editPhoto(){
+  var a=athletes[selected];
+  openCrop(a.photo||"",function(out){
+    a.photo=out;if(window.persist)persist(a);renderList();renderProfile();
+  });
+}
+function downloadPhoto(){
+  var a=athletes[selected];if(!a||!a.photo)return;
+  var l=document.createElement("a");
+  l.href=a.photo;l.download=(a.name||"athlete").replace(/[^A-Za-z0-9]+/g,"_")+".jpg";
+  document.body.appendChild(l);l.click();l.remove();
+}
 function openLb(i,btn){
   var t=athletes[selected].achievements||[];
   var a=athletes[selected];
@@ -179,6 +246,11 @@ function closeModal(){
 $("closeBtn").addEventListener("click",closeModal);
 $("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
 document.addEventListener("keydown",function(e){
+  if(!$("crop").hidden){
+    if(e.key==="Escape"){closeCrop();return}
+    if(e.key==="Tab"){var cf=[].slice.call($("crop").querySelectorAll("button,input")).filter(function(x){return x.type!=="file"&&!x.hidden}),ci=cf.indexOf(document.activeElement);e.preventDefault();cf[(ci+(e.shiftKey?-1:1)+cf.length)%cf.length].focus()}
+    return;
+  }
   if(!$("photoView").hidden){
     if(e.key==="Escape"){closePv();return}
     if(e.key==="Tab"){var pf=[].slice.call($("photoView").querySelectorAll("button")),pi=pf.indexOf(document.activeElement);e.preventDefault();pf[(pi+(e.shiftKey?-1:1)+pf.length)%pf.length].focus()}
@@ -241,15 +313,16 @@ function showForm(on,idx){
 $("addBtn").addEventListener("click",function(){showForm(true)});
 var photoData="";
 $("fPhoto").addEventListener("change",function(){
-  photoData="";$("pPrev").hidden=true;
-  if(!this.files[0])return;
-  readPhoto(this.files[0],function(d){
+  var f=this.files[0];if(!f)return;
+  readPhoto(f,function(d){
     if(!d){$("err").textContent="That file is not an image. Choose a JPG or PNG.";return}
-    photoData=d;setPrev();$("err").textContent="";
-  });
+    $("err").textContent="";
+    openCrop(d,function(out){photoData=out;setPrev()});
+  },1000);
 });
-function setPrev(){$("pPrev").hidden=!photoData;if(photoData)$("pPrev").src=photoData;$("rmPhoto").hidden=!photoData;$("fPhoto").value=""}
+function setPrev(){$("pPrev").hidden=!photoData;if(photoData)$("pPrev").src=photoData;$("rmPhoto").hidden=!photoData;$("cropPhoto").hidden=!photoData;$("fPhoto").value=""}
 $("rmPhoto").addEventListener("click",function(){photoData="";setPrev()});
+$("cropPhoto").addEventListener("click",function(){openCrop(photoData,function(out){photoData=out;setPrev()})});
 $("cancel").addEventListener("click",function(){if(editing>-1)showForm(false);else closeModal()});
 $("fIc").addEventListener("input",function(){
   var d=this.value.replace(/\D/g,"").slice(0,12),o=d;
