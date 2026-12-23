@@ -5,6 +5,13 @@
   var ok=cfg.SUPABASE_URL&&cfg.SUPABASE_KEY&&cfg.SUPABASE_URL.indexOf("YOUR-")<0;
   var sb=ok?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY):null;
   var posts=[],firstPosts=true;
+  // Team members log in with a username. Supabase needs an email, so the username is turned into
+  // a private address like aiman@team.local (nothing is ever emailed). A real email still works too.
+  function toLoginEmail(v){
+    v=(v||"").trim().toLowerCase();
+    if(v.indexOf("@")>-1)return v;
+    return v.replace(/\s+/g,"")+"@"+(cfg.USERNAME_DOMAIN||"team.local");
+  }
   function intro(id){var e=$(id);e.classList.add("intro");setTimeout(function(){e.classList.remove("intro")},1400)}
   function note(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},5000)}
 
@@ -109,8 +116,8 @@
 
   $("loginForm").addEventListener("submit",async function(e){
     e.preventDefault();$("lErr").textContent="";
-    var r=await sb.auth.signInWithPassword({email:$("lEmail").value.trim(),password:$("lPass").value});
-    if(r.error){$("lErr").textContent=r.error.message;return}
+    var r=await sb.auth.signInWithPassword({email:toLoginEmail($("lEmail").value),password:$("lPass").value});
+    if(r.error){$("lErr").textContent=/invalid login/i.test(r.error.message)?"Wrong username or password.":r.error.message;return}
     $("lPass").value="";setTeam("app");loadAll();
   });
   $("logoutBtn").addEventListener("click",async function(){
