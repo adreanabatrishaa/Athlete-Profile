@@ -21,6 +21,11 @@
   }
 
   // Bulletin posts (public to read, team only to write)
+  function ago(d){
+    var s=(Date.now()-new Date(d).getTime())/1000;
+    if(s<60)return"now";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";if(s<604800)return Math.floor(s/86400)+"d";
+    return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  }
   function fmt(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
   function renderPosts(){
     var team=!B.classList.contains("locked");
@@ -28,7 +33,7 @@
     $("ticker").hidden=!posts.length;
     $("ticker").innerHTML=posts.length?'<span class="tklabel">Latest</span><div class="tkwin"><div class="tkin" style="animation-duration:'+Math.max(20,posts.length*9)+'s">'+tk+tk+'</div></div>':'';
     $("bGrid").innerHTML=posts.length?posts.map(function(p){
-      return'<article class="bpost">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="">':'')+'<div class="bbody"><span class="btag">'+esc(p.category||"News")+'</span><h3>'+esc(p.title)+'</h3><small>'+fmt(p.created_at)+'</small>'+(p.body?'<p>'+esc(p.body)+'</p>':'')+(team?'<div><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
+      return'<article class="tpost"><div class="tcol"><span class="tav" aria-hidden="true">SB</span><span class="tline"></span></div><div class="tmain"><div class="thead"><b>Sports Bulletin</b><span class="btag">'+esc(p.category||"News")+'</span><time title="'+fmt(p.created_at)+'">'+ago(p.created_at)+'</time></div><div class="ttitle">'+esc(p.title)+'</div>'+(p.body?'<p class="ttext">'+esc(p.body)+'</p>':'')+(p.photo?'<img class="timg" src="'+esc(p.photo)+'" alt="">':'')+(team?'<div class="tact"><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
     }).join(""):'<p class="empty">No posts yet.</p>';
   }
   async function loadPosts(){

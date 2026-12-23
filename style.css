@@ -118,13 +118,6 @@ body.locked #bulletin,body.vb #bulletin{display:block}
 body.vb .app{display:none}
 .bwrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:20px}
 .bform{background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.bpost{background:var(--surface);border:1px solid var(--line);border-bottom:4px solid var(--accent);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.bpost img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.bbody{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
-.bbody h3{font-size:1.7rem}
-.bbody small{color:var(--muted)}
-.bbody p{margin:0;white-space:pre-wrap}
 .btag{justify-self:start;background:#0b3d91;color:#fff;font:800 .95rem "Big Shoulders Display",Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 12px;border-radius:999px}
 
 /* ===== Animations ===== */
@@ -142,7 +135,7 @@ header p{animation:slideIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
 .stats .medal{animation:rise .6s .25s both}
 .medal:nth-child(2) .dot{animation-delay:.5s}
 .medal:nth-child(3) .dot{animation-delay:1s}
-.intro>li,.intro>.bpost{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.intro>li,.intro>.tpost{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
 .intro>*:nth-child(1){animation-delay:0.00s}
 .intro>*:nth-child(2){animation-delay:0.06s}
 .intro>*:nth-child(3){animation-delay:0.12s}
@@ -161,8 +154,6 @@ header p{animation:slideIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
 .btn{transition:transform .12s,filter .12s,box-shadow .12s}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 6px 14px rgba(11,61,145,.25)}
 .btn:active{transform:translateY(0) scale(.97)}
-.bpost{transition:transform .18s,box-shadow .18s}
-.bpost:hover{transform:translateY(-5px);box-shadow:0 12px 24px rgba(11,61,145,.22)}
 .chip{transition:transform .12s}
 .chip:hover{transform:scale(1.06)}
 body::before{animation:drift 26s ease-in-out infinite alternate}
@@ -191,9 +182,8 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 header::before{content:"";position:absolute;top:0;bottom:0;right:0;width:36%;pointer-events:none;z-index:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 10px,transparent 10px 30px);animation:stripes 1.6s linear infinite}
 header>*{position:relative;z-index:1}
 #bulletin,.app{animation:fade .4s both}
-.av img,.bpost img{transition:transform .4s}
+.av img{transition:transform .4s}
 .row:hover .av img{transform:scale(1.1)}
-.bpost:hover img{transform:scale(1.06)}
 .big-av{animation:bounceIn .6s .1s both}
 .pass-top h2{animation:slideIn .5s .15s both}
 .pass-top .sch{animation:pop .4s .35s both}
@@ -248,4 +238,23 @@ header>*{position:relative;z-index:1}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .pass-top .pbtns .btn{background:#fff;color:#0b3d91}
 .pbtns2{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Bulletin as a Threads-style feed: one column, avatar + thread line, text, then photo */
+.bwrap>.ticker,.bwrap>.bform{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+.bgrid{width:100%;max-width:640px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tpost{display:flex;gap:12px;padding:16px 18px 6px;border-bottom:1px solid var(--line)}
+.tpost:last-child{border-bottom:0}
+.tcol{display:flex;flex-direction:column;align-items:center;flex:none}
+.tav{width:40px;height:40px;border-radius:50%;background:#0b3d91;color:#fff;display:grid;place-items:center;font:900 1rem "Big Shoulders Display",Impact,sans-serif;letter-spacing:.03em}
+.tline{flex:1;width:2px;margin:8px 0 6px;background:var(--line);border-radius:2px}
+.tpost:last-child .tline{display:none}
+.tmain{flex:1;min-width:0;padding-bottom:12px}
+.thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.thead b{font-weight:700}
+.thead time{margin-left:auto;color:var(--muted);font-size:.9rem}
+.ttitle{font-weight:700;margin-top:4px}
+.ttext{margin:4px 0 0;white-space:pre-wrap}
+.timg{display:block;width:100%;max-height:520px;object-fit:cover;margin-top:10px;border-radius:12px;border:1px solid var(--line)}
+.tact{margin-top:10px}
+.bgrid>.empty{padding:28px 18px;text-align:center}
 
