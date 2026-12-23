@@ -235,7 +235,7 @@ $("picks").addEventListener("click",function(e){
   var s=e.target.dataset.s;if(!s)return;
   var l=formSports(),i=l.map(function(x){return x.toLowerCase()}).indexOf(s.toLowerCase());
   if(i>-1)l.splice(i,1);else l.push(s);
-  $("fSports").value=l.join(", ");syncPicks();refreshSportList();
+  $("fSports").value=l.join(", ");syncPicks();
 });
 $("fSports").addEventListener("input",syncPicks);
 function openModal(){$("overlay").hidden=false;document.body.classList.add("lock");$("closeBtn").focus()}
@@ -268,16 +268,11 @@ document.addEventListener("keydown",function(e){
 });
 function renderTRows(){
   $("tRows").innerHTML=formT.map(function(x,i){
-    return'<div class="tcard"><div class="trow"><input data-f="name" data-i="'+i+'" value="'+esc(x.name||"")+'" placeholder="Tournament name" aria-label="Tournament name"><input type="month" data-f="month" data-i="'+i+'" value="'+esc(x.month||"")+'" aria-label="Month"><input data-f="wakil" data-i="'+i+'" value="'+esc(x.wakil||"")+'" list="wakilList" placeholder="Representing" aria-label="Representing"><button type="button" class="btn ghost small" data-trm="'+i+'" aria-label="Remove tournament">Remove</button></div>'+
-      (x.items||[]).map(function(c,j){return'<div class="crow"><input data-i="'+i+'" data-j="'+j+'" data-cf="category" value="'+esc(c.category||"")+'" list="sportList" placeholder="Category, e.g. Badminton – Men’s Singles" aria-label="Category"><select data-i="'+i+'" data-j="'+j+'" data-cf="result" aria-label="Result">'+resultOpts(c.result)+'</select><button type="button" class="btn ghost small" data-crm="'+i+'-'+j+'" aria-label="Remove category">×</button></div>'}).join("")+
+    return'<div class="tcard"><div class="trow"><input data-f="name" data-i="'+i+'" value="'+esc(x.name||"")+'" placeholder="Tournament name" aria-label="Tournament name"><input data-f="month" data-i="'+i+'" value="'+esc(x.month?fmtMonth(x.month):"")+'" placeholder="Month, e.g. Aug 2026" aria-label="Month" autocomplete="off"><input data-f="wakil" data-i="'+i+'" value="'+esc(x.wakil||"")+'" placeholder="Representing" aria-label="Representing"><button type="button" class="btn ghost small" data-trm="'+i+'" aria-label="Remove tournament">Remove</button></div>'+
+      (x.items||[]).map(function(c,j){return'<div class="crow"><input data-i="'+i+'" data-j="'+j+'" data-cf="category" value="'+esc(c.category||"")+'" placeholder="Category, e.g. Badminton – Men’s Singles" aria-label="Category"><select data-i="'+i+'" data-j="'+j+'" data-cf="result" aria-label="Result">'+resultOpts(c.result)+'</select><button type="button" class="btn ghost small" data-crm="'+i+'-'+j+'" aria-label="Remove category">×</button></div>'}).join("")+
       '<div><button type="button" class="btn ghost small" data-cadd="'+i+'">Add category</button></div></div>';
   }).join("");
 }
-function refreshSportList(){
-  var s=$("fSports").value.split(",").map(function(x){return x.trim()}).filter(Boolean);
-  $("sportList").innerHTML=s.map(function(x){return'<option value="'+esc(x)+'">'}).join("");
-}
-$("fSports").addEventListener("input",refreshSportList);
 $("tRows").addEventListener("input",function(e){
   var d=e.target.dataset;if(d.f)formT[+d.i][d.f]=e.target.value;else if(d.cf)formT[+d.i].items[+d.j][d.cf]=e.target.value;
 });
@@ -305,7 +300,7 @@ function showForm(on,idx){
   $("fName").value=a?a.name:"";$("fIc").value=a?a.ic:"";$("fSid").value=a?a.sid:"";
   $("fCampus").value=a?a.campus:"";$("fSports").value=a?a.sports.join(", "):"";$("fSch").value=a?(a.scholarship||""):"";
   photoData=a?(a.photo||""):"";
-  formT=a?JSON.parse(JSON.stringify(a.tournaments||[])):[];renderTRows();refreshSportList();syncPicks();
+  formT=a?JSON.parse(JSON.stringify(a.tournaments||[])):[];renderTRows();syncPicks();
   formA=a?JSON.parse(JSON.stringify(a.achievements||[])):[];renderARows();
   setPrev();
   $("fName").focus();
@@ -339,7 +334,7 @@ $("form").addEventListener("submit",function(e){
   if(!$("fSch").value){$("err").textContent="Choose 100% or 50% scholarship.";return}
   var bad=formT.some(function(x){var n=x.name.trim();var has=n||x.month||x.wakil.trim()||x.items.some(function(c){return c.category.trim()||c.result});return has&&(!n||!x.month)});
   if(bad){$("err").textContent="Each tournament needs a name and a month, or remove the row.";return}
-  var rec={name:name,ic:ic,sid:sid,campus:campus,sports:sports,photo:photoData,scholarship:$("fSch").value,tournaments:formT.filter(function(x){return x.name.trim()&&x.month}).map(function(x){return{name:x.name.trim(),month:x.month,wakil:(x.wakil||"").trim(),items:x.items.map(function(c){return{category:(c.category||"").trim(),result:c.result||""}}).filter(function(c){return c.category||c.result})}}).sort(function(x,y){return x.month<y.month?1:-1}),achievements:formA.filter(function(x){return x.photo||(x.desc||"").trim()}).map(function(x){return{photo:x.photo||"",desc:(x.desc||"").trim()}})};
+  var rec={name:name,ic:ic,sid:sid,campus:campus,sports:sports,photo:photoData,scholarship:$("fSch").value,tournaments:formT.filter(function(x){return x.name.trim()&&x.month}).map(function(x){return{name:x.name.trim(),month:x.month,wakil:(x.wakil||"").trim(),items:x.items.map(function(c){return{category:(c.category||"").trim(),result:c.result||""}}).filter(function(c){return c.category||c.result})}}),achievements:formA.filter(function(x){return x.photo||(x.desc||"").trim()}).map(function(x){return{photo:x.photo||"",desc:(x.desc||"").trim()}})};
   if(editing>-1){rec._id=athletes[editing]._id;athletes[editing]=rec;selected=editing}else{athletes.push(rec);selected=athletes.length-1}
   if(window.persist)persist(athletes[selected]);editing=-1;revealed=false;showForm(false);renderAll();
 });
