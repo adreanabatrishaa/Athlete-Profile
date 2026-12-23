@@ -21,6 +21,9 @@
   }
 
   // Bulletin posts (public to read, team only to write)
+  // which posts this browser has liked (kept on the device so one person cannot like twice)
+  function likedSet(){try{return JSON.parse(localStorage.getItem("liked")||"{}")}catch(e){return{}}}
+  function saveLiked(o){try{localStorage.setItem("liked",JSON.stringify(o))}catch(e){}}
   function ago(d){
     var s=(Date.now()-new Date(d).getTime())/1000;
     if(s<60)return"now";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";if(s<604800)return Math.floor(s/86400)+"d";
@@ -28,12 +31,12 @@
   }
   function fmt(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
   function renderPosts(){
-    var team=!B.classList.contains("locked");
+    var team=!B.classList.contains("locked"),lk=likedSet();
     var tk=posts.map(function(p){return'<span class="tk"><b>'+esc(p.category||"News")+'</b> '+esc(p.title)+'</span>'}).join("");
     $("ticker").hidden=!posts.length;
     $("ticker").innerHTML=posts.length?'<span class="tklabel">Latest</span><div class="tkwin"><div class="tkin" style="animation-duration:'+Math.max(20,posts.length*9)+'s">'+tk+tk+'</div></div>':'';
     $("bGrid").innerHTML=posts.length?posts.map(function(p){
-      return'<article class="tpost"><div class="tcol"><span class="tav" aria-hidden="true">SB</span><span class="tline"></span></div><div class="tmain"><div class="thead"><b>Sports Bulletin</b><span class="btag">'+esc(p.category||"News")+'</span><time title="'+fmt(p.created_at)+'">'+ago(p.created_at)+'</time></div><div class="ttitle">'+esc(p.title)+'</div>'+(p.body?'<p class="ttext">'+esc(p.body)+'</p>':'')+(p.photo?'<img class="timg" src="'+esc(p.photo)+'" alt="">':'')+(team?'<div class="tact"><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button></div>':'')+'</div></article>';
+      return'<article class="tpost"><div class="tcol"><span class="tav" aria-hidden="true">SB</span><span class="tline"></span></div><div class="tmain"><div class="thead"><b>Sports Bulletin</b><span class="btag">'+esc(p.category||"News")+'</span><time title="'+fmt(p.created_at)+'">'+ago(p.created_at)+'</time></div><div class="ttitle">'+esc(p.title)+'</div>'+(p.body?'<p class="ttext">'+esc(p.body)+'</p>':'')+(p.photo?'<img class="timg" src="'+esc(p.photo)+'" alt="">':'')+'<div class="tact"><button class="like" type="button" data-like="'+p.id+'" aria-pressed="'+(lk[p.id]?'true':'false')+'" aria-label="Like"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.6 3.2 5 6.7 5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.5 0 5.4 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg><span>'+(p.likes||0)+'</span></button>'+(team?'<button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button>':'')+'</div>'+'</div></article>';
     }).join(""):'<p class="empty">No posts yet.</p>';
   }
   async function loadPosts(){
@@ -47,6 +50,18 @@
     var r=await sb.from("bulletins").delete().eq("id",id);
     if(r.error){note("Could not delete: "+r.error.message);return}
     loadPosts();
+  });
+  $("bGrid").addEventListener("click",async function(e){
+    var b=e.target.closest(".like");if(!b)return;
+    var id=b.dataset.like,lk=likedSet(),on=!lk[id],post=posts.filter(function(p){return p.id===id})[0];
+    if(on)lk[id]=1;else delete lk[id];
+    saveLiked(lk);b.setAttribute("aria-pressed",on?"true":"false");
+    var n=Math.max(0,((post&&post.likes)||0)+(on?1:-1));if(post)post.likes=n;
+    b.querySelector("span").textContent=n;
+    b.classList.add("pop");setTimeout(function(){b.classList.remove("pop")},450);
+    var r=await sb.rpc("like_post",{p_id:id,p_delta:on?1:-1});
+    if(r.error){note("Like kept on this device only: "+r.error.message);return}
+    if(typeof r.data==="number"){if(post)post.likes=r.data;b.querySelector("span").textContent=r.data}
   });
   $("bForm").addEventListener("submit",async function(e){
     e.preventDefault();

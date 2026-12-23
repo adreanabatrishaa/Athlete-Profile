@@ -125,13 +125,8 @@ body.vb .app{display:none}
 @keyframes pop{from{opacity:0;transform:scale(.93) translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
-@keyframes sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @keyframes glint{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 @keyframes drift{from{transform:scale(1.04) translate(-8px,-6px)}to{transform:scale(1.04) translate(8px,6px)}}
-header{position:relative}
-header::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);animation:sweep 6s ease-in-out infinite}
-header h1{animation:slideIn .6s cubic-bezier(.2,.8,.2,1) both}
-header p{animation:slideIn .6s .12s cubic-bezier(.2,.8,.2,1) both}
 .stats .medal{animation:rise .6s .25s both}
 .medal:nth-child(2) .dot{animation-delay:.5s}
 .medal:nth-child(3) .dot{animation-delay:1s}
@@ -169,7 +164,6 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 
 /* ===== More animation ===== */
 @keyframes marquee{to{transform:translateX(-50%)}}
-@keyframes stripes{to{background-position:33.1px 0}}
 @keyframes bounceIn{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes flip{to{transform:rotateY(360deg)}}
 .ticker{display:flex;align-items:stretch;background:#0b3d91;color:#fff;border-radius:12px;overflow:hidden}
@@ -179,8 +173,6 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 .tkin:hover{animation-play-state:paused}
 .tk{padding:0 28px}
 .tk b{color:#ff8a93;text-transform:uppercase;margin-right:6px}
-header::before{content:"";position:absolute;top:0;bottom:0;right:0;width:36%;pointer-events:none;z-index:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.14) 0 10px,transparent 10px 30px);animation:stripes 1.6s linear infinite}
-header>*{position:relative;z-index:1}
 #bulletin,.app{animation:fade .4s both}
 .av img{transition:transform .4s}
 .row:hover .av img{transform:scale(1.1)}
@@ -255,6 +247,13 @@ header>*{position:relative;z-index:1}
 .ttitle{font-weight:700;margin-top:4px}
 .ttext{margin:4px 0 0;white-space:pre-wrap}
 .timg{display:block;width:100%;max-height:520px;object-fit:cover;margin-top:10px;border-radius:12px;border:1px solid var(--line)}
-.tact{margin-top:10px}
+.tact{display:flex;align-items:center;gap:10px;margin-top:10px}
+.like{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 12px 6px 6px;border-radius:999px;color:var(--muted);cursor:pointer;font-weight:600}
+.like:hover{background:var(--chip)}
+.like svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like[aria-pressed="true"]{color:#e11d2e}
+.like[aria-pressed="true"] svg{fill:#e11d2e}
+.like.pop svg{animation:heartPop .45s}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
 .bgrid>.empty{padding:28px 18px;text-align:center}
 
