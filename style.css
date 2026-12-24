@@ -4,7 +4,6 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMaxYMax slice'><g fill='none' stroke-width='12'><g stroke='%230b3d91' stroke-opacity='.2'><ellipse cx='1180' cy='820' rx='380' ry='250'/><ellipse cx='1180' cy='820' rx='440' ry='295'/><ellipse cx='1180' cy='820' rx='500' ry='340'/></g><ellipse cx='1180' cy='820' rx='560' ry='385' stroke='%23e11d2e' stroke-opacity='.26'/><g stroke='%23e11d2e' stroke-opacity='.3' stroke-width='7'><circle cx='130' cy='670' r='85'/><path d='M130 585V755M45 670H215M78 612Q130 670 78 728M182 612Q130 670 182 728'/></g><g stroke='%230b3d91' stroke-opacity='.28' stroke-width='7'><circle cx='1090' cy='420' r='62'/><path d='M1048 372Q1100 420 1048 468M1132 372Q1080 420 1132 468'/></g><g stroke='%23e11d2e' stroke-opacity='.3' stroke-width='7'><circle cx='130' cy='300' r='72'/><circle cx='130' cy='300' r='46'/><circle cx='130' cy='300' r='20'/><path d='M130 300L245 215M245 215l-34 3M245 215l-4 34'/></g><g stroke='%230b3d91' stroke-opacity='.28' stroke-width='7'><circle cx='1090' cy='230' r='64'/><path d='M1090 205l24 17-9 28h-30l-9-28zM1090 205V170M1114 222l30-10M1105 250l18 24M1075 250l-18 24M1066 222l-30-10'/><circle cx='130' cy='470' r='48'/><path d='M130 518V572'/><circle cx='215' cy='430' r='12'/></g></g></svg>") no-repeat right bottom/cover}
 body{margin:0;background:linear-gradient(115deg,transparent 0 14%,rgba(225,29,46,.28) 14% 15.5%,transparent 15.5% 17%,rgba(11,61,145,.2) 17% 24%,transparent 24% 70%,rgba(11,61,145,.16) 70% 78%,rgba(225,29,46,.28) 78% 79.5%,transparent 79.5%) fixed,repeating-linear-gradient(115deg,transparent 0 44px,rgba(11,61,145,.06) 44px 46px) fixed,var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif}
 h1,h2,h3{font-family:"Big Shoulders Display","Barlow Condensed",Impact,"Arial Narrow",sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.02em;margin:0;line-height:1}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -126,7 +125,6 @@ body.vb .app{display:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
 @keyframes glint{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-@keyframes drift{from{transform:scale(1.04) translate(-8px,-6px)}to{transform:scale(1.04) translate(8px,6px)}}
 .stats .medal{animation:rise .6s .25s both}
 .medal:nth-child(2) .dot{animation-delay:.5s}
 .medal:nth-child(3) .dot{animation-delay:1s}
@@ -151,7 +149,6 @@ body.vb .app{display:none}
 .btn:active{transform:translateY(0) scale(.97)}
 .chip{transition:transform .12s}
 .chip:hover{transform:scale(1.06)}
-body::before{animation:drift 26s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* medal next to tournament result, with a shine */
@@ -211,7 +208,6 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 @media print{
   body.printing>*:not(#printArea){display:none!important}
   body.printing{background:#fff!important}
-  body.printing::before{display:none}
   body.printing #printArea{display:block}
   #printArea .pimg{display:block;width:100%;max-height:95vh;object-fit:contain}
 }
