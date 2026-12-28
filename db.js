@@ -19,12 +19,12 @@
   function setGuest(){
     B.classList.add("locked");B.classList.remove("vb");
     $("login").hidden=true;$("logoutBtn").hidden=true;
-    $("bLogin").hidden=false;$("bApp").hidden=true;$("bNew").hidden=true;$("bEvents").hidden=true;$("eForm").hidden=true;$("bForm").hidden=true;renderPosts();
+    $("bLogin").hidden=false;$("bApp").hidden=true;$("bNew").hidden=true;$("bEvents").hidden=true;$("eForm").hidden=true;$("pManage").hidden=true;$("pForm").hidden=true;$("bForm").hidden=true;renderPosts();
   }
   function setTeam(view){
     B.classList.remove("locked");B.classList.toggle("vb",view==="bulletin");
     $("login").hidden=true;$("logoutBtn").hidden=false;
-    $("bLogin").hidden=true;$("bApp").hidden=false;$("bNew").hidden=false;$("bEvents").hidden=false;$("bForm").hidden=true;renderPosts();
+    $("bLogin").hidden=true;$("bApp").hidden=false;$("bNew").hidden=false;$("bEvents").hidden=false;$("pManage").hidden=false;$("bForm").hidden=true;renderPosts();
   }
 
   // Bulletin posts (public to read, team only to write)
@@ -130,6 +130,66 @@
     $("eName").value="";$("ePlace").value="";$("eDate").value="";$("eErr").textContent="";loadEvents();
   });
 
+  // Footer: contact details come from config.js, partner logos are managed by the team
+  var partners=[];
+  function safeUrl(u){u=(u||"").trim();if(!u||/^(javascript|data|vbscript|file|blob):/i.test(u))return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return/^https?:\/\/[^\s]+\.[^\s]+$/i.test(u)?u:""}
+  function renderFooter(){
+    var l=[];
+    if(cfg.CONTACT_EMAIL)l.push('<p><span class="bfk">Email</span><a href="mailto:'+esc(cfg.CONTACT_EMAIL)+'">'+esc(cfg.CONTACT_EMAIL)+'</a></p>');
+    if(cfg.CONTACT_PHONE)l.push('<p><span class="bfk">Phone</span><a href="tel:'+esc(String(cfg.CONTACT_PHONE).replace(/[^+\d]/g,""))+'">'+esc(cfg.CONTACT_PHONE)+'</a></p>');
+    if(cfg.CONTACT_PLACE)l.push('<p><span class="bfk">Location</span>'+esc(cfg.CONTACT_PLACE)+'</p>');
+    $("bfLines").innerHTML=l.join("")||'<p>Contact details coming soon.</p>';
+    var pm=cfg.PARTNER_EMAIL||cfg.CONTACT_EMAIL;
+    $("bfPartnerBtn").hidden=!pm;if(pm)$("bfPartnerBtn").setAttribute("href","mailto:"+pm+"?subject=Partnership");
+  }
+  function renderPartners(){
+    $("bfStrip").hidden=!partners.length;
+    if(partners.length){
+      var k=Math.max(1,Math.ceil(8/partners.length)),half="";
+      for(var i=0;i<k;i++)partners.forEach(function(p){
+        var inner=p.logo?'<img src="'+esc(p.logo)+'" alt="'+esc(p.name)+'">':esc(p.name);
+        half+=p.url?'<a class="ptile" href="'+esc(p.url)+'" target="_blank" rel="noopener" title="'+esc(p.name)+'">'+inner+'</a>':'<div class="ptile" title="'+esc(p.name)+'">'+inner+'</div>';
+      });
+      $("pTrack").style.animationDuration=Math.max(24,k*partners.length*4)+"s";
+      $("pTrack").innerHTML=half+half;
+    }
+    $("pList").innerHTML=partners.length?partners.map(function(p){return'<div class="erow"><div>'+esc(p.name)+'<small>'+esc(p.url||"")+'</small></div><button class="btn ghost small" type="button" data-pdel="'+p.id+'">Delete</button></div>'}).join(""):'<p class="empty" style="padding:8px 0">No partners yet.</p>';
+  }
+  async function loadPartners(){
+    var r=await sb.from("partners").select("*").order("created_at",{ascending:true});
+    partners=r.error?[]:r.data;renderPartners();
+  }
+  // logos keep their clear background (PNG), unlike photos
+  function readLogo(f,cb){
+    if(!f||!/^image\//.test(f.type))return cb("");
+    var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){
+      var s=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/png"));
+    };im.onerror=function(){cb("")};im.src=r.result};
+    r.readAsDataURL(f);
+  }
+  $("pManage").addEventListener("click",function(){var f=$("pForm");f.hidden=!f.hidden;if(!f.hidden){$("pName").focus();f.scrollIntoView({behavior:"smooth",block:"center"})}});
+  $("pClose").addEventListener("click",function(){$("pForm").hidden=true;$("pErr").textContent=""});
+  $("pList").addEventListener("click",async function(e){
+    var id=e.target.dataset.pdel;if(!id)return;
+    if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to delete";return}
+    var r=await sb.from("partners").delete().eq("id",id);
+    if(r.error){note("Could not delete: "+r.error.message);return}
+    loadPartners();
+  });
+  $("pForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var n=$("pName").value.trim(),raw=$("pUrl").value.trim(),u=safeUrl(raw);
+    if(!n){$("pErr").textContent="Enter the partner name.";return}
+    if(raw&&!u){$("pErr").textContent="That website address is not valid.";return}
+    var logo=await new Promise(function(res){readLogo($("pLogo").files[0],res)});
+    var r=await sb.from("partners").insert({name:n,url:u||null,logo:logo||null});
+    if(r.error){$("pErr").textContent="Could not save: "+r.error.message;return}
+    $("pForm").reset();$("pErr").textContent="";loadPartners();
+  });
+
   // Athletes data (team only)
   async function loadAll(){
     var r=await sb.from("athletes").select("id,data").order("updated_at",{ascending:true});
@@ -178,6 +238,6 @@
     await sb.auth.signOut();closeModal();athletes.length=0;renderAll();setGuest();
   });
   athletes.length=0;renderAll();
-  loadPosts();loadEvents();
+  loadPosts();loadEvents();renderFooter();loadPartners();
   sb.auth.getSession().then(function(r){if(r.data.session){setTeam("app");loadAll()}else setGuest()}).catch(function(){setGuest()});
 })();
