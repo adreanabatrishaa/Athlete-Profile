@@ -19,12 +19,12 @@
   function setGuest(){
     B.classList.add("locked");B.classList.remove("vb");
     $("login").hidden=true;$("logoutBtn").hidden=true;
-    $("bLogin").hidden=false;$("bApp").hidden=true;$("bNew").hidden=true;$("bForm").hidden=true;renderPosts();
+    $("bLogin").hidden=false;$("bApp").hidden=true;$("bNew").hidden=true;$("bEvents").hidden=true;$("eForm").hidden=true;$("bForm").hidden=true;renderPosts();
   }
   function setTeam(view){
     B.classList.remove("locked");B.classList.toggle("vb",view==="bulletin");
     $("login").hidden=true;$("logoutBtn").hidden=false;
-    $("bLogin").hidden=true;$("bApp").hidden=false;$("bNew").hidden=false;$("bForm").hidden=true;renderPosts();
+    $("bLogin").hidden=true;$("bApp").hidden=false;$("bNew").hidden=false;$("bEvents").hidden=false;$("bForm").hidden=true;renderPosts();
   }
 
   // Bulletin posts (public to read, team only to write)
@@ -81,6 +81,55 @@
     $("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true;loadPosts();
   });
 
+  // Countdown + upcoming events (public to read, team only to change)
+  var events=[],cdBuilt="";
+  function upcoming(){var now=Date.now();return events.filter(function(e){return new Date(e.starts_at).getTime()+3*3600e3>now})}
+  function when(d){return new Date(d).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true})}
+  function renderEvents(){
+    var up=upcoming(),next=up[0],now=Date.now();
+    $("bSide").hidden=!next;$("bCols").classList.toggle("noside",!next);
+    if(next){
+      var started=new Date(next.starts_at).getTime()<=now;
+      $("cdCard").innerHTML='<span class="cdlab">'+(started?"Happening now":"Next event")+'</span><b class="cdname">'+esc(next.name)+'</b><span class="cdmeta">'+when(next.starts_at)+(next.place?" \u00b7 "+esc(next.place):"")+'</span>'+(started?"":'<div class="cdgrid"><div class="cdbox"><div data-cd="d">0</div><span>Days</span></div><div class="cdbox"><div data-cd="h">00</div><span>Hours</span></div><div class="cdbox"><div data-cd="m">00</div><span>Minutes</span></div><div class="cdbox"><div data-cd="s">00</div><span>Seconds</span></div></div>');
+      var later=up.slice(1,4);
+      $("cdLater").hidden=!later.length;
+      $("cdLater").innerHTML='<span class="cdlab">Later</span>'+later.map(function(e){return'<div class="lrow"><span>'+esc(e.name)+'</span><span>'+new Date(e.starts_at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+'</span></div>'}).join("");
+    }
+    $("eList").innerHTML=events.length?events.map(function(e){
+      var over=new Date(e.starts_at).getTime()+3*3600e3<=now;
+      return'<div class="erow"><div>'+esc(e.name)+'<small>'+when(e.starts_at)+(e.place?" \u00b7 "+esc(e.place):"")+(over?" \u00b7 Ended":"")+'</small></div><button class="btn ghost small" type="button" data-edel="'+e.id+'">Delete</button></div>'}).join(""):'<p class="empty" style="padding:8px 0">No events yet.</p>';
+    tickCd();
+  }
+  function tickCd(){
+    var next=upcoming()[0];if(!next)return;
+    var s=Math.floor((new Date(next.starts_at).getTime()-Date.now())/1000);
+    if(s<=0){if($("cdCard").querySelector("[data-cd]"))renderEvents();return}
+    var v={d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60};
+    [].forEach.call($("cdCard").querySelectorAll("[data-cd]"),function(el){var k=el.getAttribute("data-cd");el.textContent=k==="d"?v.d:(v[k]<10?"0":"")+v[k]});
+  }
+  setInterval(tickCd,1000);
+  async function loadEvents(){
+    var r=await sb.from("events").select("*").order("starts_at",{ascending:true});
+    events=r.error?[]:r.data;renderEvents();
+  }
+  $("eList").addEventListener("click",async function(e){
+    var id=e.target.dataset.edel;if(!id)return;
+    if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Click again to delete";return}
+    var r=await sb.from("events").delete().eq("id",id);
+    if(r.error){note("Could not delete: "+r.error.message);return}
+    loadEvents();
+  });
+  $("eForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var n=$("eName").value.trim(),dt=$("eDate").value,tm=$("eTime").value||"09:00";
+    if(!n||!dt){$("eErr").textContent="Enter the event name and the date.";return}
+    var at=new Date(dt+"T"+tm);
+    if(isNaN(at.getTime())){$("eErr").textContent="That date or time is not valid.";return}
+    var r=await sb.from("events").insert({name:n,starts_at:at.toISOString(),place:$("ePlace").value.trim()||null});
+    if(r.error){$("eErr").textContent="Could not save: "+r.error.message;return}
+    $("eName").value="";$("ePlace").value="";$("eDate").value="";$("eErr").textContent="";loadEvents();
+  });
+
   // Athletes data (team only)
   async function loadAll(){
     var r=await sb.from("athletes").select("id,data").order("updated_at",{ascending:true});
@@ -107,10 +156,15 @@
   $("toBulletin").addEventListener("click",function(){closeModal();setTeam("bulletin")});
   $("bApp").addEventListener("click",function(){setTeam("app")});
   $("bNew").addEventListener("click",function(){
-    $("bForm").hidden=false;$("bTitle").focus();
+    $("eForm").hidden=true;$("bForm").hidden=false;$("bTitle").focus();
     $("bForm").scrollIntoView({behavior:"smooth",block:"center"});
   });
   $("bCancel").addEventListener("click",function(){$("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true});
+  $("bEvents").addEventListener("click",function(){
+    $("bForm").hidden=true;$("eForm").hidden=false;$("eName").focus();
+    $("eForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("eClose").addEventListener("click",function(){$("eForm").hidden=true;$("eErr").textContent=""});
 
   if(!ok){athletes.length=0;renderAll();setGuest();$("bGrid").innerHTML='<p class="empty">Site not set up yet. Add your Supabase details to config.js.</p>';return}
 
@@ -124,6 +178,6 @@
     await sb.auth.signOut();closeModal();athletes.length=0;renderAll();setGuest();
   });
   athletes.length=0;renderAll();
-  loadPosts();
+  loadPosts();loadEvents();
   sb.auth.getSession().then(function(r){if(r.data.session){setTeam("app");loadAll()}else setGuest()}).catch(function(){setGuest()});
 })();
