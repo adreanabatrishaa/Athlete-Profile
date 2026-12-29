@@ -85,7 +85,9 @@
 </div><footer class="bfoot" id="bFoot"><div class="bfwrap">
     <div class="bfcols">
       <div class="bfcol"><h3>For more inquiries</h3><div id="bfLines"></div></div>
-      <div class="bfcol bfright"><h3>Partnership</h3><p>Want to sponsor or work with our athletes? Get in touch.</p><a class="btn" id="bfPartnerBtn" hidden>Become a partner</a><button class="btn ghost small" id="pManage" type="button" hidden>Manage partners</button></div>
+      <div class="bfcol bfright"><h3>Partnership</h3><p>Want to sponsor or work with our athletes? Get in touch.</p><a class="btn" id="bfPartnerBtn" hidden>Become a partner</a><button class="btn ghost small" id="pManage" type="button" hidden>Manage partners</button>
+        <div class="bfstrip" id="bfStrip" hidden><p class="bflab">Our partners</p><div class="esc"><div class="esc-track" id="pTrack"></div></div></div>
+      </div>
     </div>
     <form class="bform" id="pForm" novalidate hidden>
       <h2>Partners</h2>
@@ -96,7 +98,6 @@
       <div class="acts"><button class="btn" type="submit">Add partner</button><button class="btn ghost" type="button" id="pClose">Close</button></div>
       <div class="full" id="pList"></div>
     </form>
-    <div class="bfstrip" id="bfStrip" hidden><p class="bflab">Our partners</p><div class="esc"><div class="esc-track" id="pTrack"></div></div></div>
   </div></footer>
 </section>
 <div class="login" id="login" hidden><form id="loginForm"><h2>Team login</h2><label>Username<input id="lEmail" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Password<input id="lPass" type="password" required autocomplete="current-password"></label><p class="err" id="lErr" role="alert"></p><button class="btn" type="submit">Log in</button><button class="btn ghost" type="button" id="lCancel">Back to bulletin</button></form></div>

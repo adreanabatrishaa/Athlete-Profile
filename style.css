@@ -300,3 +300,7 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 #pForm{color:var(--ink)}
 @media(max-width:600px){.bfcols{grid-template-columns:1fr}.bfright{text-align:left;justify-items:start}}
 
+/* Partner logos slide inside the right-hand Partnership column */
+.bfcols{align-items:start}
+.bfright .bfstrip{width:100%;justify-self:stretch;text-align:left;margin-top:8px}
+
