@@ -281,17 +281,17 @@ tr:nth-child(3n) .mdl,tr:nth-child(3n) .mdl::after{animation-delay:1.3s}
 /* Footer: inquiries on the left, partnership on the right, partner logos sliding like an escalator */
 .bfoot{background:#0b3d91;color:#fff;margin-top:20px;padding:28px 16px 24px}
 .bfwrap{max-width:1000px;margin:0 auto;display:grid;gap:22px}
-.bfcols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.bfcol{display:grid;gap:8px;align-content:start}
+.bfcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.bfcol{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;min-width:0}
 .bfcol h3{font-size:1.6rem;color:#fff}
 .bfcol p{margin:0;color:rgba(255,255,255,.88)}
 .bfcol a{color:#fff}
-.bfk{display:inline-block;min-width:64px;color:rgba(255,255,255,.6);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.bfk{display:inline-block;min-width:88px;color:rgba(255,255,255,.6);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
 .bfright{text-align:right;justify-items:end}
 .bfcol .btn{background:#fff;color:#0b3d91;text-decoration:none;display:inline-block}
 .bfcol .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
 .bflab{margin:0 0 8px;font-size:.85rem;color:rgba(255,255,255,.7)}
-.esc{overflow:hidden;border-radius:12px}
+.esc{overflow:hidden;border-radius:12px;max-width:100%}
 .esc-track{display:flex;gap:12px;width:max-content;animation:escL 30s linear infinite}
 .esc:hover .esc-track{animation-play-state:paused}
 @keyframes escL{to{transform:translateX(-50%)}}
