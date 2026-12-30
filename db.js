@@ -43,7 +43,7 @@
     $("ticker").hidden=!posts.length;
     $("ticker").innerHTML=posts.length?'<span class="tklabel">Latest</span><div class="tkwin"><div class="tkin" style="animation-duration:'+Math.max(20,posts.length*9)+'s">'+tk+tk+'</div></div>':'';
     $("bGrid").innerHTML=posts.length?posts.map(function(p){
-      return'<article class="tpost"><div class="tcol"><span class="tav" aria-hidden="true">SB</span><span class="tline"></span></div><div class="tmain"><div class="thead"><b>Sports Bulletin</b><span class="btag">'+esc(p.category||"News")+'</span><time title="'+fmt(p.created_at)+'">'+ago(p.created_at)+'</time></div><div class="ttitle">'+esc(p.title)+'</div>'+(p.body?'<p class="ttext">'+esc(p.body)+'</p>':'')+(p.photo?'<img class="timg" src="'+esc(p.photo)+'" alt="">':'')+'<div class="tact"><button class="like" type="button" data-like="'+p.id+'" aria-pressed="'+(lk[p.id]?'true':'false')+'" aria-label="Like"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.6 3.2 5 6.7 5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.5 0 5.4 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg><span>'+(p.likes||0)+'</span></button>'+(team?'<button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button>':'')+'</div>'+'</div></article>';
+      return'<article class="tpost"><div class="tcol"><span class="tav" aria-hidden="true">SB</span><span class="tline"></span></div><div class="tmain"><div class="thead"><b>Sports Bulletin</b><span class="btag">'+esc(p.category||"News")+'</span><time title="'+fmt(p.created_at)+'">'+ago(p.created_at)+'</time></div><div class="ttitle">'+esc(p.title)+'</div>'+(p.body?'<p class="ttext">'+esc(p.body)+'</p>':'')+(p.photo?'<img class="timg" src="'+esc(p.photo)+'" alt="">':'')+'<div class="tact"><button class="like" type="button" data-like="'+p.id+'" aria-pressed="'+(lk[p.id]?'true':'false')+'" aria-label="Like"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.6 3.2 5 6.7 5c2 0 3.6 1.1 5.3 3 1.7-1.9 3.3-3 5.3-3 3.5 0 5.4 3.6 4.2 6.8C19.5 16.4 12 21 12 21z"/></svg><span>'+(p.likes||0)+'</span></button>'+(team?'<button class="btn ghost small" type="button" data-bedit="'+p.id+'">Edit</button><button class="btn ghost small" type="button" data-bdel="'+p.id+'">Delete</button>':'')+'</div>'+'</div></article>';
     }).join(""):'<p class="empty">No posts yet.</p>';
   }
   async function loadPosts(){
@@ -70,15 +70,36 @@
     if(r.error){note("Like kept on this device only: "+r.error.message);return}
     if(typeof r.data==="number"){if(post)post.likes=r.data;b.querySelector("span").textContent=r.data}
   });
+  // The post form works in two modes: a new post, or editing an existing one
+  var editingPost=null;
+  function setPostMode(p){
+    editingPost=p?p.id:null;
+    $("bForm").reset();
+    $("bFormTitle").textContent=p?"Edit post":"New post";
+    $("bSave").textContent=p?"Save changes":"Post";
+    $("bRmWrap").hidden=!(p&&p.photo);
+    $("bPhotoHint").textContent=(p&&p.photo)?"Optional. Choose a new photo to replace the current one.":"Optional";
+    if(p){$("bTitle").value=p.title||"";$("bCat").value=p.category||"News";$("bText").value=p.body||""}
+  }
+  $("bGrid").addEventListener("click",function(e){
+    var id=e.target.dataset.bedit;if(!id)return;
+    var p=posts.filter(function(x){return x.id===id})[0];if(!p)return;
+    $("eForm").hidden=true;setPostMode(p);$("bErr").textContent="";$("bForm").hidden=false;$("bTitle").focus();
+    $("bForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
   $("bForm").addEventListener("submit",async function(e){
     e.preventDefault();
     var t=$("bTitle").value.trim();
     if(!t){$("bErr").textContent="Enter a title.";return}
     var f=$("bPhoto").files[0];
     var photo=await new Promise(function(res){f?readPhoto(f,res,800):res("")});
-    var r=await sb.from("bulletins").insert({title:t,category:$("bCat").value,body:$("bText").value.trim(),photo:photo||null});
-    if(r.error){$("bErr").textContent="Could not post: "+r.error.message;return}
-    $("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true;loadPosts();
+    var row={title:t,category:$("bCat").value,body:$("bText").value.trim()},r;
+    if(editingPost){
+      if(photo)row.photo=photo;else if($("bRmPhoto").checked)row.photo=null;   // otherwise the current photo is kept
+      r=await sb.from("bulletins").update(row).eq("id",editingPost);
+    }else{row.photo=photo||null;r=await sb.from("bulletins").insert(row)}
+    if(r.error){$("bErr").textContent="Could not save: "+r.error.message;return}
+    setPostMode(null);$("bErr").textContent="";$("bForm").hidden=true;loadPosts();
   });
 
   // Countdown + upcoming events (public to read, team only to change)
@@ -220,10 +241,10 @@
   $("toBulletin").addEventListener("click",function(){closeModal();setTeam("bulletin")});
   $("bApp").addEventListener("click",function(){setTeam("app")});
   $("bNew").addEventListener("click",function(){
-    $("eForm").hidden=true;$("bForm").hidden=false;$("bTitle").focus();
+    $("eForm").hidden=true;setPostMode(null);$("bForm").hidden=false;$("bTitle").focus();
     $("bForm").scrollIntoView({behavior:"smooth",block:"center"});
   });
-  $("bCancel").addEventListener("click",function(){$("bForm").reset();$("bErr").textContent="";$("bForm").hidden=true});
+  $("bCancel").addEventListener("click",function(){setPostMode(null);$("bErr").textContent="";$("bForm").hidden=true});
   $("bEvents").addEventListener("click",function(){
     $("bForm").hidden=true;$("eForm").hidden=false;$("eName").focus();
     $("eForm").scrollIntoView({behavior:"smooth",block:"center"});

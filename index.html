@@ -62,13 +62,14 @@
   <aside class="bside" id="bSide" hidden><div class="cdcard" id="cdCard"></div><div class="later" id="cdLater" hidden></div></aside>
   <div class="bmain">
   <form class="bform" id="bForm" novalidate hidden>
-    <h2>New post</h2>
+    <h2 id="bFormTitle">New post</h2>
     <label>Title<input id="bTitle" autocomplete="off"></label>
     <label>Category<select id="bCat"><option>News</option><option>Result</option><option>Event</option><option>Announcement</option></select></label>
     <label class="full">Details<textarea id="bText" rows="3"></textarea></label>
-    <label class="full">Photo<small>Optional</small><input id="bPhoto" type="file" accept="image/*"></label>
+    <label class="full">Photo<small id="bPhotoHint">Optional</small><input id="bPhoto" type="file" accept="image/*"></label>
+    <label class="full" id="bRmWrap" hidden><span class="chk"><input type="checkbox" id="bRmPhoto"> Remove the current photo</span></label>
     <p class="err" id="bErr" role="alert"></p>
-    <div class="acts"><button class="btn" type="submit">Post</button><button class="btn ghost" type="button" id="bCancel">Cancel</button></div>
+    <div class="acts"><button class="btn" type="submit" id="bSave">Post</button><button class="btn ghost" type="button" id="bCancel">Cancel</button></div>
   </form>
   <form class="bform" id="eForm" novalidate hidden>
     <h2>Countdown &amp; events</h2>
