@@ -136,7 +136,12 @@
   function renderFooter(){
     var l=[];
     if(cfg.CONTACT_EMAIL)l.push('<p><span class="bfk">Email</span><a href="mailto:'+esc(cfg.CONTACT_EMAIL)+'">'+esc(cfg.CONTACT_EMAIL)+'</a></p>');
-    if(cfg.CONTACT_IG)l.push('<p><span class="bfk">Instagram</span><a href="tel:'+esc(String(cfg.CONTACT_IG).replace(/[^+\d]/g,""))+'">'+esc(cfg.CONTACT_IG)+'</a></p>');
+    if(cfg.CONTACT_PHONE)l.push('<p><span class="bfk">Phone</span><a href="tel:'+esc(String(cfg.CONTACT_PHONE).replace(/[^+\d]/g,""))+'">'+esc(cfg.CONTACT_PHONE)+'</a></p>');
+    if(cfg.CONTACT_PLACE)l.push('<p><span class="bfk">Location</span>'+esc(cfg.CONTACT_PLACE)+'</p>');
+    if(cfg.CONTACT_IG){
+      var ig=String(cfg.CONTACT_IG).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[\/?#].*$/,"");
+      if(ig)l.push('<p><span class="bfk">Instagram</span><a href="https://www.instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">@'+esc(ig)+'</a></p>');
+    }
     $("bfLines").innerHTML=l.join("")||'<p>Contact details coming soon.</p>';
     var pm=cfg.PARTNER_EMAIL||cfg.CONTACT_EMAIL;
     $("bfPartnerBtn").hidden=!pm;if(pm)$("bfPartnerBtn").setAttribute("href","mailto:"+pm+"?subject=Partnership");
